@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engincan Kelemci — Game Developer & Full-Stack Engineer</title>
+<meta name="description" content="Portfolio of Engincan Kelemci: browser and mobile games, offline-first apps, and the tooling behind them. Play Cafe Rush, read the code, run the CLI.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Engincan Kelemci — Game Developer & Full-Stack Engineer">
+<meta property="og:description" content="I ship playable things: browser & mobile games, offline-first apps, and the tooling behind them.">
+<meta property="og:url" content="https://engincanklmci.github.io">
+<meta property="og:image" content="https://engincanklmci.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101215">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101215'/%3E%3Cpath d='M9 21V11h6M9 16h5M9 21h6' stroke='%23f0a949' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='19' r='2.4' fill='%237fb685'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#101215; --bg-2:#14171c; --surface:#191d23; --surface-2:#1f242b;
+  --line:#2a3038; --line-soft:#232931;
+  --ink:#ece9e3; --ink-2:#b9b5ac; --muted:#8b877e;
+  --amber:#f0a949; --amber-dim:#c98a34; --sage:#7fb685; --clay:#d9765b; --sky:#7aa7c7;
+  --r-lg:18px; --r-md:12px; --r-sm:8px;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+a{color:inherit}
+::selection{background:var(--amber);color:#14140d}
+
+#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;
+  background-image:radial-gradient(circle at 1px 1px,#fff 1px,transparent 0);background-size:4px 4px}
+.glow{position:fixed;z-index:0;width:60vw;height:60vw;max-width:760px;max-height:760px;right:-18vw;top:-22vw;
+  background:radial-gradient(circle,rgba(240,169,73,.13),transparent 62%);pointer-events:none;filter:blur(6px)}
+
+.wrap{position:relative;z-index:2;max-width:var(--max);margin:0 auto;padding:0 24px}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(16,18,21,.92),rgba(16,18,21,.62));
+  border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+nav.stuck{border-bottom-color:var(--line-soft)}
+.nav-in{max-width:var(--max);margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:-.01em}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--bg-2);border:1px solid var(--line);
+  display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--amber);font-weight:700}
+.nav-links{margin-left:auto;display:flex;align-items:center;gap:6px}
+.nav-links a{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:var(--r-sm);transition:color .18s,background .18s}
+.nav-links a:hover,.nav-links a.on{color:var(--ink);background:var(--surface)}
+.lang{margin-left:8px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;cursor:pointer;
+  background:var(--surface);color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:7px 14px;
+  transition:border-color .18s,color .18s,transform .18s}
+.lang:hover{border-color:var(--amber);color:var(--amber)}
+.lang:active{transform:scale(.95)}
+@media(max-width:640px){.nav-links a{display:none}.nav-links a.keep{display:inline-block}}
+
+/* ---------- hero ---------- */
+header{padding:96px 0 64px}
+.kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);
+  display:inline-flex;align-items:center;gap:9px;margin:0 0 22px}
+.kicker::before{content:"";width:26px;height:1px;background:var(--amber);opacity:.6}
+h1{font-size:clamp(38px,7.4vw,74px);line-height:1.02;letter-spacing:-.035em;margin:0 0 22px;font-weight:800}
+h1 .grad{background:linear-gradient(96deg,var(--amber),var(--clay) 52%,var(--sage));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(16px,2.1vw,20px);color:var(--ink-2);max-width:62ch;margin:0 0 34px}
+.lede b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:15px;
+  padding:13px 22px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+.btn:hover{transform:translateY(-2px);border-color:var(--amber-dim)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--amber);color:#1a1408;border-color:var(--amber);
+  box-shadow:0 10px 30px -12px rgba(240,169,73,.6)}
+.btn.primary:hover{background:#f5b862;box-shadow:0 16px 36px -14px rgba(240,169,73,.75)}
+.btn svg{width:17px;height:17px;flex:none}
+.hint{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:4px}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);
+  border:1px solid var(--line-soft);border-radius:var(--r-lg);overflow:hidden;margin:56px 0 0}
+.stat{background:var(--bg-2);padding:22px 20px}
+.stat .n{font-family:var(--mono);font-size:clamp(24px,3.6vw,34px);font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- sections ---------- */
+section{padding:82px 0}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin:0 0 8px;flex-wrap:wrap}
+h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.025em;margin:0;font-weight:750}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.1em}
+.sec-sub{color:var(--muted);max-width:60ch;margin:0 0 40px;font-size:15.5px}
+
+/* ---------- work cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:26px 24px 22px;text-decoration:none;display:flex;flex-direction:column;min-height:238px;
+  transition:border-color .22s,transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s;
+  transform-style:preserve-3d;will-change:transform;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),rgba(240,169,73,.12),transparent 70%);
+  transition:opacity .3s}
+.card:hover{border-color:#3b444f;box-shadow:0 26px 50px -30px rgba(0,0,0,.95)}
+.card:hover::after{opacity:1}
+.card .top{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-right:30px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--amber)}
+.card h3{margin:0;font-size:19px;letter-spacing:-.015em;font-weight:700}
+.card p{margin:0 0 16px;color:var(--ink-2);font-size:14.5px;line-height:1.6;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.card .go{position:absolute;top:24px;right:22px;color:var(--muted);transition:transform .22s,color .22s}
+.card:hover .go{transform:translate(3px,-3px);color:var(--amber)}
+.card .go svg{width:16px;height:16px;display:block}
+.badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--sage);border:1px solid rgba(127,182,133,.35);background:rgba(127,182,133,.09);
+  border-radius:999px;padding:3px 9px;margin-left:auto}
+
+/* ---------- approach ---------- */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
+.col{border-top:2px solid var(--line);padding-top:18px;transition:border-color .25s}
+.col:hover{border-top-color:var(--amber)}
+.col h4{margin:0 0 8px;font-size:16px;letter-spacing:-.01em}
+.col p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* ---------- toolbelt ---------- */
+.belt{display:grid;grid-template-columns:150px 1fr;gap:14px 24px;align-items:start;
+  border:1px solid var(--line-soft);border-radius:var(--r-lg);padding:26px;background:var(--bg-2)}
+.belt dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);padding-top:5px}
+.belt dd{margin:0;display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:13px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:5px 11px;transition:color .16s,border-color .16s,transform .16s;cursor:default}
+.chip:hover{color:var(--ink);border-color:var(--amber-dim);transform:translateY(-1px)}
+@media(max-width:640px){.belt{grid-template-columns:1fr;gap:6px}.belt dd{margin-bottom:14px}}
+
+/* ---------- contact ---------- */
+.contact{border:1px solid var(--line);border-radius:22px;padding:44px 34px;
+  background:linear-gradient(150deg,var(--surface),var(--bg-2) 70%);text-align:center}
+.contact h2{margin-bottom:12px}
+.contact p{color:var(--ink-2);max-width:52ch;margin:0 auto 26px}
+footer{padding:44px 0 64px;border-top:1px solid var(--line-soft);margin-top:70px;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+footer small{color:var(--muted);font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+.flinks{display:flex;gap:16px}
+.flinks a{color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;
+  letter-spacing:.06em;text-transform:uppercase;transition:color .18s}
+.flinks a:hover{color:var(--amber)}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1)}
+.rv.in{opacity:1;transform:none}
+.stagger>*{transition-delay:calc(var(--i,0) * 70ms)}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .card,.btn,.chip{transition:none}
+}
+body.no-motion .rv{opacity:1;transform:none;transition:none}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
+
+<nav id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top"><span class="mark">EK</span><span>Engincan Kelemci</span></a>
+    <div class="nav-links">
+      <a href="#work" data-i18n="nav.work">Work</a>
+      <a href="#approach" data-i18n="nav.approach">Approach</a>
+      <a href="#toolbelt" data-i18n="nav.toolbelt">Toolbelt</a>
+      <a href="#contact" class="keep" data-i18n="nav.contact">Contact</a>
+      <button class="lang" id="lang" type="button" aria-label="Switch language">EN</button>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap" id="top">
+
+  <header>
+    <p class="kicker rv" data-i18n="hero.kicker">Game developer · Full-stack engineer</p>
+    <h1 class="rv" data-i18n-html="hero.title">I build things that<br><span class="grad">people actually finish.</span></h1>
+    <p class="lede rv" data-i18n-html="hero.lede">Browser games, mobile apps, and the quiet tooling that keeps them
+      shipping. Everything here is <b>public, documented, and runnable</b> — no vaporware, no half-commits.</p>
+    <div class="cta rv">
+      <a class="btn primary" href="https://github.com/engincanklmci/cafe-rush" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        <span data-i18n="hero.play">Play Cafe Rush</span>
+      </a>
+      <a class="btn" href="#work" data-i18n="hero.browse">Browse the work</a>
+      <span class="hint" data-i18n="hero.hint">60 seconds, no install</span>
+    </div>
+
+    <div class="stats rv" id="stats">
+      <div class="stat"><div class="n" data-count="7">0</div><div class="l" data-i18n="stat.repos">public repositories</div></div>
+      <div class="stat"><div class="n" data-count="0" data-suffix="">0</div><div class="l" data-i18n="stat.deps">dependencies in the flagship game</div></div>
+      <div class="stat"><div class="n" data-count="2">0</div><div class="l" data-i18n="stat.langs">interface languages, everywhere</div></div>
+      <div class="stat"><div class="n" data-count="100" data-suffix="%">0</div><div class="l" data-i18n="stat.source">source published</div></div>
+    </div>
+  </header>
+
+  <section id="work">
+    <div class="sec-head"><span class="sec-num">01</span><h2 data-i18n="work.title">Selected work</h2></div>
+    <p class="sec-sub rv" data-i18n="work.sub">Four projects that show the range: a game built from one HTML file, a
+      multi-tenant SaaS, a developer CLI, and a fully client-side product app.</p>
+    <div class="grid rv stagger" id="work-grid"></div>
+  </section>
+
+  <section id="approach">
+    <div class="sec-head"><span class="sec-num">02</span><h2 data-i18n="approach.title">How I work</h2></div>
+    <p class="sec-sub rv" data-i18n="approach.sub">Opinions earned by shipping, not by reading about shipping.</p>
+    <div class="cols rv stagger">
+      <div class="col"><h4 data-i18n="a1.t">Finished beats polished</h4><p data-i18n="a1.b">A playable build with real
+        state, saves and edge cases teaches more than a perfect mockup. I scope to something I can complete, then
+        iterate on the thing that exists.</p></div>
+      <div class="col"><h4 data-i18n="a2.t">Small surface area</h4><p data-i18n="a2.b">Cafe Rush is one file with zero
+        dependencies. Smart Planner keeps tenancy in the database, not in application cleverness. Fewer moving parts
+        means fewer ways to break at 3am.</p></div>
+      <div class="col"><h4 data-i18n="a3.t">Feel is a feature</h4><p data-i18n="a3.b">Screen shake, easing, audio
+        synthesis, reduced-motion modes. The difference between a demo and a product is usually the last ten percent
+        nobody schedules.</p></div>
+      <div class="col"><h4 data-i18n="a4.t">Bilingual by default</h4><p data-i18n="a4.b">Turkish is my first language
+        and English is my working language. Every interface I publish ships both, with the copy written — not
+        machine-translated.</p></div>
+    </div>
+  </section>
+
+  <section id="toolbelt">
+    <div class="sec-head"><span class="sec-num">03</span><h2 data-i18n="belt.title">Toolbelt</h2></div>
+    <p class="sec-sub rv" data-i18n="belt.sub">What is actually installed and used on real projects.</p>
+    <dl class="belt rv" id="belt"></dl>
+  </section>
+
+  <section id="contact">
+    <div class="contact rv">
+      <h2 data-i18n="contact.title">Let's build something playable</h2>
+      <p data-i18n="contact.body">Open to game development work, interactive product builds, and tooling that makes
+        teams faster. The fastest way to reach me is a GitHub issue on the project you care about.</p>
+      <div class="cta" style="justify-content:center">
+        <a class="btn primary" href="https://github.com/engincanklmci" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.3 4.9 18.3 5.2 18.3 5.2c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+          <span>github.com/engincanklmci</span>
+        </a>
+        <a class="btn" href="https://www.linkedin.com/in/engincanklmci/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0ZM.2 8.4h4.6V24H.2V8.4Zm7.5 0h4.4v2.1h.1c.6-1.1 2.1-2.3 4.3-2.3 4.6 0 5.5 3 5.5 7V24h-4.6v-7.1c0-1.7 0-3.9-2.4-3.9s-2.7 1.8-2.7 3.7V24H7.7V8.4Z"/></svg>
+          <span>LinkedIn</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <small>© <span id="yr">2026</span> Engincan Kelemci · <span data-i18n="foot.made">Hand-built, no framework</span></small>
+    <div class="flinks">
+      <a href="https://github.com/engincanklmci/cafe-rush">Cafe Rush</a>
+      <a href="https://github.com/engincanklmci/gitfit">gitfit</a>
+      <a href="https://github.com/engincanklmci/smart-planner">Smart Planner</a>
+      <a href="https://github.com/engincanklmci/aura-daily-flow">Aura</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ i18n -- */
+const DICT = {
+  en: {
+    'nav.work':'Work','nav.approach':'Approach','nav.toolbelt':'Toolbelt','nav.contact':'Contact',
+    'hero.kicker':'Game developer · Full-stack engineer',
+    'hero.title':'I build things that<br><span class="grad">people actually finish.</span>',
+    'hero.lede':'Browser games, mobile apps, and the quiet tooling that keeps them shipping. Everything here is <b>public, documented, and runnable</b> — no vaporware, no half-commits.',
+    'hero.play':'Play Cafe Rush','hero.browse':'Browse the work','hero.hint':'60 seconds, no install',
+    'stat.repos':'public repositories','stat.deps':'dependencies in the flagship game',
+    'stat.langs':'interface languages, everywhere','stat.source':'source published',
+    'work.title':'Selected work',
+    'work.sub':'Four projects that show the range: a game built from one HTML file, a multi-tenant SaaS, a developer CLI, and a fully client-side product app.',
+    'approach.title':'How I work','approach.sub':'Opinions earned by shipping, not by reading about shipping.',
+    'a1.t':'Finished beats polished','a1.b':'A playable build with real state, saves and edge cases teaches more than a perfect mockup. I scope to something I can complete, then iterate on the thing that exists.',
+    'a2.t':'Small surface area','a2.b':'Cafe Rush is one file with zero dependencies. Smart Planner keeps tenancy in the database, not in application cleverness. Fewer moving parts means fewer ways to break at 3am.',
+    'a3.t':'Feel is a feature','a3.b':'Screen shake, easing, audio synthesis, reduced-motion modes. The difference between a demo and a product is usually the last ten percent nobody schedules.',
+    'a4.t':'Bilingual by default','a4.b':'Turkish is my first language and English is my working language. Every interface I publish ships both, with the copy written — not machine-translated.',
+    'belt.title':'Toolbelt','belt.sub':'What is actually installed and used on real projects.',
+    'contact.title':"Let's build something playable",
+    'contact.body':'Open to game development work, interactive product builds, and tooling that makes teams faster. The fastest way to reach me is a GitHub issue on the project you care about.',
+    'foot.made':'Hand-built, no framework',
+    'live':'LIVE','src':'Source','work.play':'Open the game','work.run':'Read the CLI',
+    'groups':{'Games':'Games','Front end':'Front end','Back end':'Back end','Ops':'Ops','Tools':'Tools'},
+    'projects':{
+      'cafe-rush':{t:'Cafe Rush',d:'A 60-second cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores — no build step and no dependencies.',tags:['HTML5 Canvas','WebAudio','TypeScript-free','Pages']},
+      'smart-planner':{t:'Smart Planner',d:'Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Licence keys, WhatsApp Cloud API reminders and a manager portal on Node + Supabase.',tags:['Node','Supabase','Multi-tenant','WhatsApp API']},
+      'gitfit':{t:'gitfit',d:'A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it: nine weighted checks, ranked fixes, exit codes for CI.',tags:['Node CLI','GitHub API','DX']},
+      'aura-daily-flow':{t:'Aura Daily Flow',d:'A calm daily health tracker — calories, water, sleep, habits, focus and spending — that runs entirely client-side. No account, no backend, one-click deploy.',tags:['React','Vite','Tailwind','Offline-first']}
+    }
+  },
+  tr: {
+    'nav.work':'Çalışmalar','nav.approach':'Yaklaşım','nav.toolbelt':'Alet Çantası','nav.contact':'İletişim',
+    'hero.kicker':'Oyun geliştirici · Full-stack mühendis',
+    'hero.title':'İnsanların gerçekten<br><span class="grad">bitirdiği şeyler yapıyorum.</span>',
+    'hero.lede':'Tarayıcı oyunları, mobil uygulamalar ve bunları üretimde tutan sessiz araçlar. Buradaki her şey <b>açık kaynak, belgeli ve çalışır durumda</b> — ne hayal ürün, ne yarım commit.',
+    'hero.play':'Cafe Rush Oyna','hero.browse':'Çalışmalara bak','hero.hint':'60 saniye, kurulum yok',
+    'stat.repos':'açık kaynak depo','stat.deps':'amiral oyunundaki bağımlılık',
+    'stat.langs':'her yerde arayüz dili','stat.source':'yayınlanmış kaynak',
+    'work.title':'Seçilmiş çalışmalar',
+    'work.sub':'Yelpazeyi gösteren dört proje: tek HTML dosyasıyla yazılmış bir oyun, çok kiracılı bir SaaS, bir geliştirici CLI’ı ve tamamen istemci tarafında çalışan bir ürün uygulaması.',
+    'approach.title':'Nasıl çalışırım','approach.sub':'Üretime alarak kazanılmış görüşler, okuyarak değil.',
+    'a1.t':'Bitmiş, cilalıdan iyidir','a1.b':'Gerçek durumu, kayıtları ve uç noktaları olan oynanabilir bir sürüm, kusursuz bir mockup’tan çok daha fazla şey öğretir. Bitirebileceğim bir kapsam belirler, sonra var olan şeyi geliştirim.',
+    'a2.t':'Küçük temas yüzeyi','a2.b':'Cafe Rush tek dosya, sıfır bağımlılık. Smart Planner kiracılığı uygulamadaki kurnamlıkta değil, veritabanında tutar. Hareketli parça azaldıkça, gece üçte bozulan şey de azalır.',
+    'a3.t':'Hissiyat bir özelliktir','a3.b':'Ekran sarsıntısı, easing, ses sentezi, hareket-azaltma modları. Demo ile ürün arasındaki fark genelde kimsenin planlamadığı son yüzde ondur.',
+    'a4.t':'Varsayılan olarak çift dil','a4.b':'Türkçe ana dilim, İngilizce çalışma dilim. Yayınladığım her arayüz ikisini de getirir; metinler çevrilmiş değil, yazılmış.',
+    'belt.title':'Alet Çantası','belt.sub':'Gerçek projelerde gerçekten kurulu ve kullanılanlar.',
+    'contact.title':'Oynanabilir bir şey inşa edelim',
+    'contact.body':'Oyun geliştirme, etkileşimli ürün inşası ve ekipleri hızlandıran araçlar için açığım. Bana ulaşmanın en hızlı yolu, ilgilendiğin projede bir GitHub issue açmak.',
+    'foot.made':'El yapımı, framework yok',
+    'live':'CANLI','src':'Kaynak','work.play':'Oyunu aç','work.run':'CLI’ı incele',
+    'groups':{'Games':'Oyun','Front end':'Ön yüz','Back end':'Arka uç','Ops':'Operasyon','Tools':'Araçlar'},
+    'projects':{
+      'cafe-rush':{t:'Cafe Rush',d:'Tek HTML dosyasında 60 saniyelik rahat bir arcade oyunu. Canvas çizimi, sentezlenmiş WebAudio, EN/TR arayüz, kalıcı yüksek skorlar — build adımı yok, bağımlılık yok.',tags:['HTML5 Canvas','WebAudio','Bağımlılıksız','Pages']},
+      'smart-planner':{t:'Smart Planner',d:'Kuaför, klinik ve hizmet işletmeleri için çok kiracılı randevu ve CRM platformu. Lisans anahtarları, WhatsApp Cloud API hatırlatmaları ve yönetici portalı; Node + Supabase üzerinde.',tags:['Node','Supabase','Çok kiracılı','WhatsApp API']},
+      'gitfit':{t:'gitfit',d:'Bir GitHub profilini bir işe alım uzmanının okuduğu gibi puanlayan, sıfır bağımlılıklı CLI: dokuz ağırlıklı kontrol, sıralı düzeltmeler, CI için çıkış kodları.',tags:['Node CLI','GitHub API','DX']},
+      'aura-daily-flow':{t:'Aura Daily Flow',d:'Sakin bir günlük sağlık takipçisi — kalori, su, uyku, alışkanlık, odak ve harcama — tamamen istemci tarafında çalışır. Hesap yok, backend yok, tek tıkla kurulum.',tags:['React','Vite','Tailwind','Çevrimdışı-öncelikli']}
+    }
+  }
+};
+
+const PROJECTS = [
+  { id:'cafe-rush', color:'var(--amber)', href:'https://github.com/engincanklmci/cafe-rush', live:'https://engincanklmci.github.io/cafe-rush/', badge:'live' },
+  { id:'smart-planner', color:'var(--sky)', href:'https://github.com/engincanklmci/smart-planner' },
+  { id:'gitfit', color:'var(--sage)', href:'https://github.com/engincanklmci/gitfit' },
+  { id:'aura-daily-flow', color:'var(--clay)', href:'https://github.com/engincanklmci/aura-daily-flow', live:'https://aura-healthtracker.vercel.app/', badge:'live' }
+];
+
+const BELT = [
+  ['Games', ['Godot','Unity (C#)','HTML5 Canvas','WebAudio','Blender / GLB pipeline','itch.io releases']],
+  ['Front end', ['TypeScript','React','Vite','Tailwind','Capacitor (Android)']],
+  ['Back end', ['Node','Python','PostgreSQL / Supabase','Cloudflare Workers','REST + Webhooks']],
+  ['Ops', ['GitHub Actions','Vercel','Signing & release flow','Playwright smoke tests']],
+  ['Tools', ['Neovim','Figma','Git LFS','gh CLI']]
+];
+
+let lang = localStorage.getItem('ek.lang');
+if (lang !== 'tr') lang = 'en';
+
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>';
+
+function renderWork(){
+  const L = DICT[lang];
+  document.getElementById('work-grid').innerHTML = PROJECTS.map((p,i)=>{
+    const d = L.projects[p.id];
+    return `<a class="card" href="${p.href}" target="_blank" rel="noopener" style="--i:${i}" data-tilt>
+      <span class="go">${ARROW}</span>
+      <div class="top"><span class="dot" style="background:${p.color}"></span><h3>${d.t}</h3>
+        ${p.badge ? `<span class="badge">${L.live}</span>` : ''}</div>
+      <p>${d.d}</p>
+      <div class="tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </a>`;
+  }).join('');
+  bindTilt();
+}
+
+function renderBelt(){
+  const L = DICT[lang];
+  document.getElementById('belt').innerHTML = BELT.map(([g,items],i)=>
+    `<dt style="--i:${i}">${L.groups[g]||g}</dt><dd>${items.map(x=>`<span class="chip">${x}</span>`).join('')}</dd>`
+  ).join('');
+}
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.getElementById('lang').textContent = lang === 'tr' ? 'TR' : 'EN';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const v = DICT[lang][el.dataset.i18n]; if (v) el.textContent = v;
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    const v = DICT[lang][el.dataset.i18nHtml]; if (v) el.innerHTML = v;
+  });
+  renderWork(); renderBelt();
+  localStorage.setItem('ek.lang', lang);
+}
+
+document.getElementById('lang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'tr' : 'en'; applyLang(); revealAll();
+});
+
+/* ------------------------------------------------------------- particles -- */
+const cv = document.getElementById('field'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, pts = [], mouse = { x:-9999, y:-9999 }, raf = 0;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduced) document.body.classList.add('no-motion');
+
+function fit(){
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const want = Math.round(Math.min(96, (W * H) / 15000));
+  pts = Array.from({ length: want }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - .5) * .16, vy: (Math.random() - .5) * .16,
+    r: Math.random() * 1.5 + .5,
+    c: Math.random() < .16 ? '240,169,73' : Math.random() < .5 ? '127,182,133' : '180,180,175'
+  }));
+}
+
+function frame(){
+  cx.clearRect(0, 0, W, H);
+  for (const p of pts){
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
+    if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
+    const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx*dx + dy*dy;
+    if (d2 < 15000 && d2 > 1){ const f = (1 - d2 / 15000) * .5; p.x += dx / Math.sqrt(d2) * f; p.y += dy / Math.sqrt(d2) * f; }
+    cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.2832);
+    cx.fillStyle = `rgba(${p.c},.5)`; cx.fill();
+  }
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++){
+    const a = pts[i], b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx*dx + dy*dy;
+    if (d2 > 12100) continue;
+    cx.strokeStyle = `rgba(240,169,73,${(1 - d2 / 12100) * .09})`;
+    cx.lineWidth = 1; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+  }
+  raf = requestAnimationFrame(frame);
+}
+
+function still(){ frame(); cancelAnimationFrame(raf); raf = 0; }
+
+addEventListener('resize', () => { fit(); if (reduced) still(); });
+addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+addEventListener('pointerleave', () => { mouse.x = -9999; mouse.y = -9999; });
+document.addEventListener('visibilitychange', () => {
+  if (reduced) return;
+  if (document.hidden){ cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(frame);
+});
+
+fit();
+if (reduced) still(); else raf = requestAnimationFrame(frame);
+
+/* ------------------------------------------------------------ interactions */
+function bindTilt(){
+  if (reduced || matchMedia('(hover: none)').matches) return;
+  document.querySelectorAll('[data-tilt]').forEach(el=>{
+    el.addEventListener('pointermove', e=>{
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--mx', (px * 100) + '%');
+      el.style.setProperty('--my', (py * 100) + '%');
+      el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * 5}deg) rotateY(${(px - 0.5) * 5}deg) translateY(-4px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+}
+
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  if (e.target.id === 'stats') countUp();
+  io.unobserve(e.target);
+}), { threshold: .16, rootMargin: '0px 0px -40px 0px' });
+
+function revealAll(){ document.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el)); }
+
+let counted = false;
+function countUp(){
+  if (counted) return; counted = true;
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const to = +el.dataset.count, suf = el.dataset.suffix || '';
+    if (reduced){ el.textContent = to + suf; return; }
+    const t0 = performance.now(), dur = 1100;
+    (function step(t){
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(to * e) + suf;
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  });
+}
+
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => { nav.classList.toggle('stuck', scrollY > 12); }, { passive: true });
+
+const links = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+['work','approach','toolbelt','contact'].forEach(id => { const el = document.getElementById(id); if (el) spy.observe(el); });
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+applyLang();
+revealAll();
+</script>
+</body>
+</html>
