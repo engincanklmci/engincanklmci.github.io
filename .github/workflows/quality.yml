@@ -47,13 +47,10 @@ jobs:
           node -e '
           const fs = require("fs");
           const h = fs.readFileSync("index.html", "utf8");
-          const Q = "[\\x27\\"]";
-          const ids = [...h.matchAll(new RegExp("\\{\\s*id:" + Q + "([a-z0-9-]+)" + Q, "g"))].map(m => m[1]);
+          const ids = [...h.matchAll(/\{\s*id:\s*([^\s,}]+)/g)].map(m => m[1].replace(/[^a-z0-9-]/g, "")).filter(Boolean);
           if (!ids.length) { console.error("PROJECTS array not found"); process.exit(1); }
-          const missing = ids.filter(id => {
-            const re = new RegExp(Q + id + Q + "\\s*:\\s*\\{\\s*t:", "g");
-            return (h.match(re) || []).length < 2;
-          });
+          const B = "[^a-z0-9-]";
+          const missing = ids.filter(id => ((h.match(new RegExp(B + id + B + "\\s*:\\s*\\{\\s*t:", "g")) || []).length) < 2);
           if (missing.length) { console.error("project has no EN or no TR entry: " + missing.join(", ")); process.exit(1); }
           if (!/<noscript>[\s\S]*class="grid"[\s\S]*<\/noscript>/.test(h)) { console.error("the noscript fallback is gone"); process.exit(1); }
           console.log("all " + ids.length + " projects carry both languages; noscript fallback present");
