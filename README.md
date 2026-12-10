@@ -18,11 +18,11 @@ The public portfolio of **Engincan Kelemci** — game developer and full-stack e
 A hand-written portfolio site. No framework, no bundler, no analytics, no fonts
 loaded from a third party — one `index.html` that GitHub Pages serves directly.
 
-The page is ~33 KB of HTML, CSS and JavaScript in a single file. It needs no
-build step, and a `<noscript>` block keeps the four featured projects reachable
+The page is ~35 KB of HTML, CSS and JavaScript in a single file. It needs no
+build step, and a `<noscript>` block keeps the six featured projects reachable
 when JavaScript is off.
 
-## Interactive pieces
+## How it works
 
 **The background field.** A fixed full-viewport `<canvas>` runs a drifting
 constellation: particles bounce off the viewport edges, link to neighbours
@@ -64,7 +64,7 @@ overflow at 580 px or at desktop widths.
 | `og.png` | 1200×630 social preview, rendered from a canvas at build time |
 | `README.md` | This file |
 
-## Running it locally
+## Quick start
 
 ```bash
 git clone https://github.com/engincanklmci/engincanklmci.github.io
@@ -75,7 +75,7 @@ python3 -m http.server 8822
 Open http://127.0.0.1:8822 — no install step exists because there is nothing to
 install.
 
-## Editing
+## Configuring the content
 
 - **Copy** lives in the `DICT` object, one key per string, `en` and `tr` side by
   side. Keys starting with `data-i18n-html` may contain markup.
@@ -114,4 +114,13 @@ Part of [engincanklmci's](https://github.com/engincanklmci) public work.
 See [Cafe Rush](https://github.com/engincanklmci/cafe-rush) and
 [gitfit](https://github.com/engincanklmci/gitfit).
 
-MIT licensed.
+## Contributing
+
+Fork it, edit `index.html`, open a pull request. The most useful contributions are
+the Turkish strings — a native ear catches phrasings I would not. Keep the two
+constraints that define the file: no dependencies, and no second request to any
+third-party host.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

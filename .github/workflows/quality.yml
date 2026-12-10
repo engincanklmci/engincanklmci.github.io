@@ -1,0 +1,63 @@
+name: quality
+
+# The site's whole argument is "one file, nothing fetched, still readable with
+# JavaScript off". CI fails if that stops being true.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  single-file:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: no third-party request may appear in the document
+        run: |
+          hits=$(grep -nE 'src="https?:|href="https?://[^"]*\.(css|js|woff2?|ttf|png|jpg|jpeg|svg|gif)|@import|fonts\.googleapis|googletagmanager|google-analytics|unpkg|jsdelivr|cdn\.' index.html || true)
+          if [ -n "$hits" ]; then
+            echo "the page now loads something from outside this repo:"
+            echo "$hits"
+            exit 1
+          fi
+          echo "no external assets — fonts, css and js are all local"
+
+      - name: inline script must parse
+        run: |
+          node -e '
+          const fs = require("fs");
+          const h = fs.readFileSync("index.html", "utf8");
+          const blocks = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+          if (!blocks.length) { console.error("no inline script"); process.exit(1); }
+          blocks.forEach((b, i) => {
+            try { new Function(b); }
+            catch (e) { console.error(`script block ${i}: ${e.message}`); process.exit(1); }
+          });
+          console.log(`js ok: ${blocks.join("").length} chars across ${blocks.length} block(s)`);
+          '
+
+      - name: both language dictionaries must cover the same projects
+        run: |
+          node -e '
+          const fs = require("fs");
+          const h = fs.readFileSync("index.html", "utf8");
+          const Q = "[\\x27\\"]";
+          const ids = [...h.matchAll(new RegExp("\\{\\s*id:" + Q + "([a-z0-9-]+)" + Q, "g"))].map(m => m[1]);
+          if (!ids.length) { console.error("PROJECTS array not found"); process.exit(1); }
+          const missing = ids.filter(id => {
+            const re = new RegExp(Q + id + Q + "\\s*:\\s*\\{\\s*t:", "g");
+            return (h.match(re) || []).length < 2;
+          });
+          if (missing.length) { console.error("project has no EN or no TR entry: " + missing.join(", ")); process.exit(1); }
+          if (!/<noscript>[\s\S]*class="grid"[\s\S]*<\/noscript>/.test(h)) { console.error("the noscript fallback is gone"); process.exit(1); }
+          console.log("all " + ids.length + " projects carry both languages; noscript fallback present");
+          '
+
+      - name: score the README
+        run: npx github:engincanklmci/readmefit . --quiet --min 90
