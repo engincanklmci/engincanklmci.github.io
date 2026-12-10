@@ -197,7 +197,7 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
         <span data-i18n="hero.play">Play Cafe Rush</span>
       </a>
       <a class="btn" href="#work" data-i18n="hero.browse">Browse the work</a>
-      <span class="hint" data-i18n="hero.hint">60 seconds, no install</span>
+      <span class="hint" data-i18n="hero.hint">no install, no account</span>
     </div>
 
     <div class="stats rv" id="stats">
@@ -213,7 +213,7 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
     <p class="sec-sub rv" data-i18n="work.sub">Six projects that show the range: a game built from one HTML file, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.</p>
     <div class="grid rv stagger" id="work-grid"></div>
     <noscript><div class="grid">
-      <a class="card" href="https://github.com/engincanklmci/cafe-rush"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>Cafe Rush</h3></div><p>A 60-second cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores.</p></a>
+      <a class="card" href="https://github.com/engincanklmci/cafe-rush"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>Cafe Rush</h3></div><p>A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores.</p></a>
       <a class="card" href="https://github.com/engincanklmci/smart-planner"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>Smart Planner</h3></div><p>Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Node + Supabase.</p></a>
       <a class="card" href="https://github.com/engincanklmci/gitfit"><div class="top"><span class="dot" style="background:var(--sage)"></span><h3>gitfit</h3></div><p>A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it.</p></a>
       <a class="card" href="https://github.com/engincanklmci/readmefit"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>readmefit</h3></div><p>Scores any README out of 100 the way a stranger reads it: weighted checks, dead links, ranked fixes.</p></a>
@@ -286,7 +286,7 @@ const DICT = {
     'hero.kicker':'Game developer · Full-stack engineer',
     'hero.title':'I build things that<br><span class="grad">people actually finish.</span>',
     'hero.lede':'Browser games, mobile apps, and the quiet tooling that keeps them shipping. Everything here is <b>public, documented, and runnable</b> — no vaporware, no half-commits.',
-    'hero.play':'Play Cafe Rush','hero.browse':'Browse the work','hero.hint':'60 seconds, no install',
+    'hero.play':'Play Cafe Rush','hero.browse':'Browse the work','hero.hint':'no install, no account',
     'stat.repos':'public repositories','stat.deps':'dependencies in the flagship game',
     'stat.langs':'interface languages, everywhere','stat.source':'source published',
     'work.title':'Selected work',
@@ -303,7 +303,7 @@ const DICT = {
     'live':'LIVE','src':'Source','work.play':'Open the game','work.run':'Read the CLI',
     'groups':{'Games':'Games','Front end':'Front end','Back end':'Back end','Ops':'Ops','Tools':'Tools'},
     'projects':{
-      'cafe-rush':{t:'Cafe Rush',d:'A 60-second cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores — no build step and no dependencies.',tags:['HTML5 Canvas','WebAudio','TypeScript-free','Pages']},
+      'cafe-rush':{t:'Cafe Rush',d:'A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores — no build step and no dependencies.',tags:['HTML5 Canvas','WebAudio','TypeScript-free','Pages']},
       'smart-planner':{t:'Smart Planner',d:'Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Licence keys, WhatsApp Cloud API reminders and a manager portal on Node + Supabase.',tags:['Node','Supabase','Multi-tenant','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it: nine weighted checks, ranked fixes, exit codes for CI.',tags:['Node CLI','GitHub API','DX']},
       'readmefit':{t:'readmefit',d:'Scores any README out of 100 the way a stranger reads it: ten weighted checks, dead links, missing alt text, pasteable commands, and a fix list ordered by value.',tags:['Node CLI','Docs','CI']},
@@ -316,7 +316,7 @@ const DICT = {
     'hero.kicker':'Oyun geliştirici · Full-stack mühendis',
     'hero.title':'İnsanların gerçekten<br><span class="grad">bitirdiği şeyler yapıyorum.</span>',
     'hero.lede':'Tarayıcı oyunları, mobil uygulamalar ve bunları üretimde tutan sessiz araçlar. Buradaki her şey <b>açık kaynak, belgeli ve çalışır durumda</b> — ne hayal ürün, ne yarım commit.',
-    'hero.play':'Cafe Rush Oyna','hero.browse':'Çalışmalara bak','hero.hint':'60 saniye, kurulum yok',
+    'hero.play':'Cafe Rush Oyna','hero.browse':'Çalışmalara bak','hero.hint':'kurulum yok, hesap yok',
     'stat.repos':'açık kaynak depo','stat.deps':'amiral oyunundaki bağımlılık',
     'stat.langs':'her yerde arayüz dili','stat.source':'yayınlanmış kaynak',
     'work.title':'Seçilmiş çalışmalar',
@@ -333,7 +333,7 @@ const DICT = {
     'live':'CANLI','src':'Kaynak','work.play':'Oyunu aç','work.run':'CLI’ı incele',
     'groups':{'Games':'Oyun','Front end':'Ön yüz','Back end':'Arka uç','Ops':'Operasyon','Tools':'Araçlar'},
     'projects':{
-      'cafe-rush':{t:'Cafe Rush',d:'Tek HTML dosyasında 60 saniyelik rahat bir arcade oyunu. Canvas çizimi, sentezlenmiş WebAudio, EN/TR arayüz, kalıcı yüksek skorlar — build adımı yok, bağımlılık yok.',tags:['HTML5 Canvas','WebAudio','Bağımlılıksız','Pages']},
+      'cafe-rush':{t:'Cafe Rush',d:'Tek HTML dosyasında tek tuşlu rahat bir arcade oyunu. Canvas çizimi, sentezlenmiş WebAudio, EN/TR arayüz, kalıcı yüksek skorlar — build adımı yok, bağımlılık yok.',tags:['HTML5 Canvas','WebAudio','Bağımlılıksız','Pages']},
       'smart-planner':{t:'Smart Planner',d:'Kuaför, klinik ve hizmet işletmeleri için çok kiracılı randevu ve CRM platformu. Lisans anahtarları, WhatsApp Cloud API hatırlatmaları ve yönetici portalı; Node + Supabase üzerinde.',tags:['Node','Supabase','Çok kiracılı','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'Bir GitHub profilini bir işe alım uzmanının okuduğu gibi puanlayan, sıfır bağımlılıklı CLI: dokuz ağırlıklı kontrol, sıralı düzeltmeler, CI için çıkış kodları.',tags:['Node CLI','GitHub API','DX']},
       'readmefit':{t:'readmefit',d:'Bir README dosyasını yabancı bir okurun gözüyle 100 üzerinden puanlar: on ağırlıklı kontrol, ölü bağlantılar, eksik alt metin ve değere göre sıralanmış düzeltme listesi.',tags:['Node CLI','Doküman','CI']},
