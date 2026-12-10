@@ -217,6 +217,8 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
       <a class="card" href="https://github.com/engincanklmci/cafe-rush"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>Cafe Rush</h3></div><p>A 60-second cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores.</p></a>
       <a class="card" href="https://github.com/engincanklmci/smart-planner"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>Smart Planner</h3></div><p>Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Node + Supabase.</p></a>
       <a class="card" href="https://github.com/engincanklmci/gitfit"><div class="top"><span class="dot" style="background:var(--sage)"></span><h3>gitfit</h3></div><p>A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it.</p></a>
+      <a class="card" href="https://github.com/engincanklmci/readmefit"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>readmefit</h3></div><p>Scores any README out of 100 the way a stranger reads it: weighted checks, dead links, ranked fixes.</p></a>
+      <a class="card" href="https://github.com/engincanklmci/shiplog"><div class="top"><span class="dot" style="background:var(--sage)"></span><h3>shiplog</h3></div><p>Turns a git log into a CHANGELOG.md you would actually ship, with a dry run that matches byte for byte.</p></a>
       <a class="card" href="https://github.com/engincanklmci/aura-daily-flow"><div class="top"><span class="dot" style="background:var(--clay)"></span><h3>Aura Daily Flow</h3></div><p>A calm daily health tracker that runs entirely client-side. React + Vite + Tailwind.</p></a>
     </div></noscript>
   </section>
@@ -269,6 +271,8 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
     <div class="flinks">
       <a href="https://github.com/engincanklmci/cafe-rush">Cafe Rush</a>
       <a href="https://github.com/engincanklmci/gitfit">gitfit</a>
+      <a href="https://github.com/engincanklmci/readmefit">readmefit</a>
+      <a href="https://github.com/engincanklmci/shiplog">shiplog</a>
       <a href="https://github.com/engincanklmci/smart-planner">Smart Planner</a>
       <a href="https://github.com/engincanklmci/aura-daily-flow">Aura</a>
     </div>
@@ -303,6 +307,8 @@ const DICT = {
       'cafe-rush':{t:'Cafe Rush',d:'A 60-second cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores — no build step and no dependencies.',tags:['HTML5 Canvas','WebAudio','TypeScript-free','Pages']},
       'smart-planner':{t:'Smart Planner',d:'Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Licence keys, WhatsApp Cloud API reminders and a manager portal on Node + Supabase.',tags:['Node','Supabase','Multi-tenant','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it: nine weighted checks, ranked fixes, exit codes for CI.',tags:['Node CLI','GitHub API','DX']},
+      'readmefit':{t:'readmefit',d:'Scores any README out of 100 the way a stranger reads it: ten weighted checks, dead links, missing alt text, pasteable commands, and a fix list ordered by value.',tags:['Node CLI','Docs','CI']},
+      'shiplog':{t:'shiplog',d:'Turns a git log into a CHANGELOG.md you would actually ship: Conventional Commit grouping, a suggested next version, and a dry run that matches the write byte for byte.',tags:['Node CLI','Git','Releases']},
       'aura-daily-flow':{t:'Aura Daily Flow',d:'A calm daily health tracker — calories, water, sleep, habits, focus and spending — that runs entirely client-side. No account, no backend, one-click deploy.',tags:['React','Vite','Tailwind','Offline-first']}
     }
   },
@@ -331,6 +337,8 @@ const DICT = {
       'cafe-rush':{t:'Cafe Rush',d:'Tek HTML dosyasında 60 saniyelik rahat bir arcade oyunu. Canvas çizimi, sentezlenmiş WebAudio, EN/TR arayüz, kalıcı yüksek skorlar — build adımı yok, bağımlılık yok.',tags:['HTML5 Canvas','WebAudio','Bağımlılıksız','Pages']},
       'smart-planner':{t:'Smart Planner',d:'Kuaför, klinik ve hizmet işletmeleri için çok kiracılı randevu ve CRM platformu. Lisans anahtarları, WhatsApp Cloud API hatırlatmaları ve yönetici portalı; Node + Supabase üzerinde.',tags:['Node','Supabase','Çok kiracılı','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'Bir GitHub profilini bir işe alım uzmanının okuduğu gibi puanlayan, sıfır bağımlılıklı CLI: dokuz ağırlıklı kontrol, sıralı düzeltmeler, CI için çıkış kodları.',tags:['Node CLI','GitHub API','DX']},
+      'readmefit':{t:'readmefit',d:'Bir README dosyasını yabancı bir okurun gözüyle 100 üzerinden puanlar: on ağırlıklı kontrol, ölü bağlantılar, eksik alt metin ve değere göre sıralanmış düzeltme listesi.',tags:['Node CLI','Doküman','CI']},
+      'shiplog':{t:'shiplog',d:'Git günlüğünü yayımlanabilir bir CHANGELOG dosyasına çevirir: Conventional Commit gruplaması, önerilen sonraki sürüm ve bayt bayt aynı çıkan kuru çalıştırma.',tags:['Node CLI','Git','Sürüm']},
       'aura-daily-flow':{t:'Aura Daily Flow',d:'Sakin bir günlük sağlık takipçisi — kalori, su, uyku, alışkanlık, odak ve harcama — tamamen istemci tarafında çalışır. Hesap yok, backend yok, tek tıkla kurulum.',tags:['React','Vite','Tailwind','Çevrimdışı-öncelikli']}
     }
   }
@@ -340,6 +348,8 @@ const PROJECTS = [
   { id:'cafe-rush', color:'var(--amber)', href:'https://github.com/engincanklmci/cafe-rush', live:'https://engincanklmci.github.io/cafe-rush/', badge:'live' },
   { id:'smart-planner', color:'var(--sky)', href:'https://github.com/engincanklmci/smart-planner' },
   { id:'gitfit', color:'var(--sage)', href:'https://github.com/engincanklmci/gitfit' },
+  { id:'readmefit', color:'var(--sky)', href:'https://github.com/engincanklmci/readmefit' },
+  { id:'shiplog', color:'var(--sage)', href:'https://github.com/engincanklmci/shiplog' },
   { id:'aura-daily-flow', color:'var(--clay)', href:'https://github.com/engincanklmci/aura-daily-flow', live:'https://aura-healthtracker.vercel.app/', badge:'live' }
 ];
 
