@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engincan Kelemci — Game Developer & Full-Stack Engineer</title>
-<meta name="description" content="Portfolio of Engincan Kelemci: browser and mobile games, offline-first apps, and the tooling behind them. Play Cafe Rush, read the code, run the CLI.">
+<meta name="description" content="Portfolio of Engincan Kelemci: browser and mobile games, offline-first apps, and the tooling behind them. Play LAMPLIGHT and Cafe Rush in the browser, read the code, run the CLI.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Engincan Kelemci — Game Developer & Full-Stack Engineer">
 <meta property="og:description" content="I ship playable things: browser & mobile games, offline-first apps, and the tooling behind them.">
@@ -192,16 +192,16 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
     <p class="lede rv" data-i18n-html="hero.lede">Browser games, mobile apps, and the quiet tooling that keeps them
       shipping. Everything here is <b>public, documented, and runnable</b> — no vaporware, no half-commits.</p>
     <div class="cta rv">
-      <a class="btn primary" href="https://github.com/engincanklmci/cafe-rush" target="_blank" rel="noopener">
+      <a class="btn primary" href="https://engincanklmci.github.io/lamplight/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-        <span data-i18n="hero.play">Play Cafe Rush</span>
+        <span data-i18n="hero.play">Play LAMPLIGHT</span>
       </a>
       <a class="btn" href="#work" data-i18n="hero.browse">Browse the work</a>
       <span class="hint" data-i18n="hero.hint">no install, no account</span>
     </div>
 
     <div class="stats rv" id="stats">
-      <div class="stat"><div class="n" data-count="7">0</div><div class="l" data-i18n="stat.repos">public repositories</div></div>
+      <div class="stat"><div class="n" data-count="12">0</div><div class="l" data-i18n="stat.repos">public repositories</div></div>
       <div class="stat"><div class="n" data-count="0" data-suffix="">0</div><div class="l" data-i18n="stat.deps">dependencies in the flagship game</div></div>
       <div class="stat"><div class="n" data-count="2">0</div><div class="l" data-i18n="stat.langs">interface languages, everywhere</div></div>
       <div class="stat"><div class="n" data-count="100" data-suffix="%">0</div><div class="l" data-i18n="stat.source">source published</div></div>
@@ -210,9 +210,10 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
 
   <section id="work">
     <div class="sec-head"><span class="sec-num">01</span><h2 data-i18n="work.title">Selected work</h2></div>
-    <p class="sec-sub rv" data-i18n="work.sub">Six projects that show the range: a game built from one HTML file, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.</p>
+    <p class="sec-sub rv" data-i18n="work.sub">Eight projects that show the range: two games built from one HTML file each, a free sound pack, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.</p>
     <div class="grid rv stagger" id="work-grid"></div>
     <noscript><div class="grid">
+      <a class="card" href="https://github.com/engincanklmci/lamplight"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>LAMPLIGHT</h3></div><p>A one-button warmth arcade in a single HTML file. Zero assets, synthesised audio, difficulty measured by a headless autopilot.</p></a>
       <a class="card" href="https://github.com/engincanklmci/cafe-rush"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>Cafe Rush</h3></div><p>A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores.</p></a>
       <a class="card" href="https://github.com/engincanklmci/smart-planner"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>Smart Planner</h3></div><p>Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Node + Supabase.</p></a>
       <a class="card" href="https://github.com/engincanklmci/gitfit"><div class="top"><span class="dot" style="background:var(--sage)"></span><h3>gitfit</h3></div><p>A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it.</p></a>
@@ -229,7 +230,7 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
       <div class="col"><h4 data-i18n="a1.t">Finished beats polished</h4><p data-i18n="a1.b">A playable build with real
         state, saves and edge cases teaches more than a perfect mockup. I scope to something I can complete, then
         iterate on the thing that exists.</p></div>
-      <div class="col"><h4 data-i18n="a2.t">Small surface area</h4><p data-i18n="a2.b">Cafe Rush is one file with zero
+      <div class="col"><h4 data-i18n="a2.t">Small surface area</h4><p data-i18n="a2.b">Cafe Rush and LAMPLIGHT are each one file with zero
         dependencies. Smart Planner keeps tenancy in the database, not in application cleverness. Fewer moving parts
         means fewer ways to break at 3am.</p></div>
       <div class="col"><h4 data-i18n="a3.t">Feel is a feature</h4><p data-i18n="a3.b">Screen shake, easing, audio
@@ -268,7 +269,9 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
   <footer>
     <small>© <span id="yr">2026</span> Engincan Kelemci · <span data-i18n="foot.made">Hand-built, no framework</span></small>
     <div class="flinks">
+      <a href="https://github.com/engincanklmci/lamplight">LAMPLIGHT</a>
       <a href="https://github.com/engincanklmci/cafe-rush">Cafe Rush</a>
+      <a href="https://github.com/engincanklmci/cozy-arcade-sfx">Cozy Arcade SFX</a>
       <a href="https://github.com/engincanklmci/gitfit">gitfit</a>
       <a href="https://github.com/engincanklmci/readmefit">readmefit</a>
       <a href="https://github.com/engincanklmci/shiplog">shiplog</a>
@@ -286,14 +289,14 @@ const DICT = {
     'hero.kicker':'Game developer · Full-stack engineer',
     'hero.title':'I build things that<br><span class="grad">people actually finish.</span>',
     'hero.lede':'Browser games, mobile apps, and the quiet tooling that keeps them shipping. Everything here is <b>public, documented, and runnable</b> — no vaporware, no half-commits.',
-    'hero.play':'Play Cafe Rush','hero.browse':'Browse the work','hero.hint':'no install, no account',
+    'hero.play':'Play LAMPLIGHT','hero.browse':'Browse the work','hero.hint':'no install, no account',
     'stat.repos':'public repositories','stat.deps':'dependencies in the flagship game',
     'stat.langs':'interface languages, everywhere','stat.source':'source published',
     'work.title':'Selected work',
-    'work.sub':"Six projects that show the range: a game built from one HTML file, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.",
+    'work.sub':"Eight projects that show the range: two games built from one HTML file each, a free sound pack, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.",
     'approach.title':'How I work','approach.sub':'Opinions earned by shipping, not by reading about shipping.',
     'a1.t':'Finished beats polished','a1.b':'A playable build with real state, saves and edge cases teaches more than a perfect mockup. I scope to something I can complete, then iterate on the thing that exists.',
-    'a2.t':'Small surface area','a2.b':'Cafe Rush is one file with zero dependencies. Smart Planner keeps tenancy in the database, not in application cleverness. Fewer moving parts means fewer ways to break at 3am.',
+    'a2.t':'Small surface area','a2.b':'Cafe Rush and LAMPLIGHT are each one file with zero dependencies. Smart Planner keeps tenancy in the database, not in application cleverness. Fewer moving parts means fewer ways to break at 3am.',
     'a3.t':'Feel is a feature','a3.b':'Screen shake, easing, audio synthesis, reduced-motion modes. The difference between a demo and a product is usually the last ten percent nobody schedules.',
     'a4.t':'Bilingual by default','a4.b':'Turkish is my first language and English is my working language. Every interface I publish ships both, with the copy written — not machine-translated.',
     'belt.title':'Toolbelt','belt.sub':'What is actually installed and used on real projects.',
@@ -303,7 +306,9 @@ const DICT = {
     'live':'LIVE','src':'Source','work.play':'Open the game','work.run':'Read the CLI',
     'groups':{'Games':'Games','Front end':'Front end','Back end':'Back end','Ops':'Ops','Tools':'Tools'},
     'projects':{
+      'lamplight':{t:'LAMPLIGHT',d:'A one-button warmth arcade in a single HTML file: a flare sweeps a ring of unlit lamps and you press on the primed one. Zero assets, synthesised audio, and a difficulty curve measured by a headless autopilot instead of guessed.',tags:['HTML5 Canvas','WebAudio','Zero assets','Pages']},
       'cafe-rush':{t:'Cafe Rush',d:'A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores — no build step and no dependencies.',tags:['HTML5 Canvas','WebAudio','TypeScript-free','Pages']},
+      'cozy-arcade-sfx':{t:'Cozy Arcade SFX',d:'Twenty-four arcade and UI sound effects as 16-bit WAV, synthesised by a deterministic Python generator — no third-party audio, plus a zero-dependency browser preview page.',tags:['Python','WebAudio','CC0','Free']},
       'smart-planner':{t:'Smart Planner',d:'Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Licence keys, WhatsApp Cloud API reminders and a manager portal on Node + Supabase.',tags:['Node','Supabase','Multi-tenant','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it: nine weighted checks, ranked fixes, exit codes for CI.',tags:['Node CLI','GitHub API','DX']},
       'readmefit':{t:'readmefit',d:'Scores any README out of 100 the way a stranger reads it: ten weighted checks, dead links, missing alt text, pasteable commands, and a fix list ordered by value.',tags:['Node CLI','Docs','CI']},
@@ -316,14 +321,14 @@ const DICT = {
     'hero.kicker':'Oyun geliştirici · Full-stack mühendis',
     'hero.title':'İnsanların gerçekten<br><span class="grad">bitirdiği şeyler yapıyorum.</span>',
     'hero.lede':'Tarayıcı oyunları, mobil uygulamalar ve bunları üretimde tutan sessiz araçlar. Buradaki her şey <b>açık kaynak, belgeli ve çalışır durumda</b> — ne hayal ürün, ne yarım commit.',
-    'hero.play':'Cafe Rush Oyna','hero.browse':'Çalışmalara bak','hero.hint':'kurulum yok, hesap yok',
+    'hero.play':'LAMPLIGHT Oyna','hero.browse':'Çalışmalara bak','hero.hint':'kurulum yok, hesap yok',
     'stat.repos':'açık kaynak depo','stat.deps':'amiral oyunundaki bağımlılık',
     'stat.langs':'her yerde arayüz dili','stat.source':'yayınlanmış kaynak',
     'work.title':'Seçilmiş çalışmalar',
-    'work.sub':"Yelpazeyi gösteren altı proje: tek HTML dosyasıyla yazılmış bir oyun, çok kiracılı bir SaaS, üç geliştirici CLI aracı ve tamamen istemci tarafında çalışan bir ürün uygulaması.",
+    'work.sub':"Yelpazeyi gösteren sekiz proje: tek HTML dosyasıyla yazılmış iki oyun, ücretsiz bir ses paketi, çok kiracılı bir SaaS, üç geliştirici CLI aracı ve tamamen istemci tarafında çalışan bir ürün uygulaması.",
     'approach.title':'Nasıl çalışırım','approach.sub':'Üretime alarak kazanılmış görüşler, okuyarak değil.',
     'a1.t':'Bitmiş, cilalıdan iyidir','a1.b':'Gerçek durumu, kayıtları ve uç noktaları olan oynanabilir bir sürüm, kusursuz bir mockup’tan çok daha fazla şey öğretir. Bitirebileceğim bir kapsam belirler, sonra var olan şeyi geliştirim.',
-    'a2.t':'Küçük temas yüzeyi','a2.b':'Cafe Rush tek dosya, sıfır bağımlılık. Smart Planner kiracılığı uygulamadaki kurnamlıkta değil, veritabanında tutar. Hareketli parça azaldıkça, gece üçte bozulan şey de azalır.',
+    'a2.t':'Küçük temas yüzeyi','a2.b':'Cafe Rush ve LAMPLIGHT tek dosya, sıfır bağımlılık. Smart Planner kiracılığı uygulamadaki kurnamlıkta değil, veritabanında tutar. Hareketli parça azaldıkça, gece üçte bozulan şey de azalır.',
     'a3.t':'Hissiyat bir özelliktir','a3.b':'Ekran sarsıntısı, easing, ses sentezi, hareket-azaltma modları. Demo ile ürün arasındaki fark genelde kimsenin planlamadığı son yüzde ondur.',
     'a4.t':'Varsayılan olarak çift dil','a4.b':'Türkçe ana dilim, İngilizce çalışma dilim. Yayınladığım her arayüz ikisini de getirir; metinler çevrilmiş değil, yazılmış.',
     'belt.title':'Alet Çantası','belt.sub':'Gerçek projelerde gerçekten kurulu ve kullanılanlar.',
@@ -333,7 +338,9 @@ const DICT = {
     'live':'CANLI','src':'Kaynak','work.play':'Oyunu aç','work.run':'CLI’ı incele',
     'groups':{'Games':'Oyun','Front end':'Ön yüz','Back end':'Arka uç','Ops':'Operasyon','Tools':'Araçlar'},
     'projects':{
+      'lamplight':{t:'LAMPLIGHT',d:'Tek HTML dosyasında tek tuşlu bir sıcaklık arcade oyunu: bir kıvılcım sönük lambaların halkasında döner, sen hazır lambanın önünden geçerken basarsın. Sıfır asset, sentezlenmiş ses — ve tahminle değil, headless bir autopilotla ölçülmüş zorluk eğrisi.',tags:['HTML5 Canvas','WebAudio','Sıfır asset','Pages']},
       'cafe-rush':{t:'Cafe Rush',d:'Tek HTML dosyasında tek tuşlu rahat bir arcade oyunu. Canvas çizimi, sentezlenmiş WebAudio, EN/TR arayüz, kalıcı yüksek skorlar — build adımı yok, bağımlılık yok.',tags:['HTML5 Canvas','WebAudio','Bağımlılıksız','Pages']},
+      'cozy-arcade-sfx':{t:'Cozy Arcade SFX',d:'Deterministik bir Python üreticisinden çıkan 24 arcade ve arayüz ses efekti, 16-bit WAV olarak — üçüncü taraf ses yok, üstüne sıfır bağımlılıklı bir tarayıcı önizleme sayfası.',tags:['Python','WebAudio','CC0','Ücretsiz']},
       'smart-planner':{t:'Smart Planner',d:'Kuaför, klinik ve hizmet işletmeleri için çok kiracılı randevu ve CRM platformu. Lisans anahtarları, WhatsApp Cloud API hatırlatmaları ve yönetici portalı; Node + Supabase üzerinde.',tags:['Node','Supabase','Çok kiracılı','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'Bir GitHub profilini bir işe alım uzmanının okuduğu gibi puanlayan, sıfır bağımlılıklı CLI: dokuz ağırlıklı kontrol, sıralı düzeltmeler, CI için çıkış kodları.',tags:['Node CLI','GitHub API','DX']},
       'readmefit':{t:'readmefit',d:'Bir README dosyasını yabancı bir okurun gözüyle 100 üzerinden puanlar: on ağırlıklı kontrol, ölü bağlantılar, eksik alt metin ve değere göre sıralanmış düzeltme listesi.',tags:['Node CLI','Doküman','CI']},
@@ -344,7 +351,9 @@ const DICT = {
 };
 
 const PROJECTS = [
+  { id:'lamplight', color:'var(--amber)', href:'https://github.com/engincanklmci/lamplight', live:'https://engincanklmci.github.io/lamplight/', badge:'live' },
   { id:'cafe-rush', color:'var(--amber)', href:'https://github.com/engincanklmci/cafe-rush', live:'https://engincanklmci.github.io/cafe-rush/', badge:'live' },
+  { id:'cozy-arcade-sfx', color:'var(--sage)', href:'https://github.com/engincanklmci/cozy-arcade-sfx', live:'https://engincanklmci.itch.io/cozy-arcade-sfx', badge:'live' },
   { id:'smart-planner', color:'var(--sky)', href:'https://github.com/engincanklmci/smart-planner' },
   { id:'gitfit', color:'var(--sage)', href:'https://github.com/engincanklmci/gitfit' },
   { id:'readmefit', color:'var(--sky)', href:'https://github.com/engincanklmci/readmefit' },
