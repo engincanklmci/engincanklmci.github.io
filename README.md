@@ -13,6 +13,35 @@ The public portfolio of **Engincan Kelemci** — game developer and full-stack e
 
 ---
 
+## Upstate Interactive
+
+Upstate Interactive is one person in Istanbul making small browser games. Each one ships as a
+single HTML file: no build step, no dependencies, no downloaded assets. What you see is drawn on
+a `<canvas>` at runtime; what you hear is synthesised with Web Audio.
+
+### Play them in the browser now
+
+| Game | The verb | Source | Play |
+| --- | --- | --- | --- |
+| **KEYRING** | tap the ring where a key crosses the mark — six piano pieces built from fixed seeds, outer lane bass, inner lane treble | [repo](https://github.com/engincanklmci/keyring) | [live](https://engincanklmci.github.io/keyring/) |
+| **Cafe Rush** | tap the item a customer ordered before their patience runs out; coins buy upgrades between shifts | [repo](https://github.com/engincanklmci/cafe-rush) | [live](https://engincanklmci.github.io/cafe-rush/) |
+| **LAMPLIGHT** | press once as a flare passes the primed lamp, and light the whole ring | [repo](https://github.com/engincanklmci/lamplight) | [live](https://engincanklmci.github.io/lamplight/) |
+
+### Other open work
+
+[cozy-arcade-sfx](https://github.com/engincanklmci/cozy-arcade-sfx) — 24 CC0 UI and arcade
+sounds as 16-bit mono WAVs, rebuilt byte-for-byte by one Python script, with a self-contained
+preview page. [gitfit](https://github.com/engincanklmci/gitfit),
+[readmefit](https://github.com/engincanklmci/readmefit) and
+[shiplog](https://github.com/engincanklmci/shiplog) — zero-dependency Node CLIs, each in one file.
+
+### How this work is made
+
+Development is AI-assisted: the files in these repositories were written and iterated with an AI
+coding assistant, and the measurements quoted in their READMEs come from headless test runs rather
+than estimates. Direction, tuning judgement and the final pass are human. Games are published
+under [Upstate Interactive on itch.io](https://engincanklmci.itch.io).
+
 ## What this is
 
 A hand-written portfolio site. No framework, no bundler, no analytics, no fonts
@@ -50,8 +79,8 @@ second observer with a narrow root margin.
 
 **Play, not read.** Each project card carries two targets: the card itself opens
 the repository, and a pill in the header opens the running thing. The pill is
-labelled `Play` for the two games, `Get` for the sound pack and `Open` for the
-web app, because a single `LIVE` badge on all four said nothing about what
+labelled `Play` for the three games, `Get` for the sound pack and `Open` for the
+web app, because a single `LIVE` badge on all five said nothing about what
 clicking it would do. Nesting an anchor inside an anchor is invalid HTML, so the
 card's own link is a stretched pseudo-element over the whole surface and the pill
 sits above it in the stacking order.
@@ -97,10 +126,11 @@ node tools/shots-site.cjs
 Headless Chrome over CDP, at 1440×900, 1024×768, 390×844, 844×390 and 360×640,
 writing a hero and a work-grid screenshot per viewport to `/tmp/upstate/site-viewports`.
 It asserts: no horizontal document overflow; no anchor or button under 44 px on the
-touch viewports; no body text under 12.5 px; eight cards rendered, four of them with a
+touch viewports; no body text under 12.5 px; six or more cards rendered, five of them with a
 live pill whose href differs from the card's source link; no nested anchors; every live
-href absolute; and that switching to Turkish actually produces `Oyna / Oyna / Al / Aç`
-rather than English words stranded in a Turkish page.
+href absolute; that the hero pill points at KEYRING; and that switching to Turkish leaves an
+`Oyna` pill on the cards (the full set is `Oyna, Oyna, Oyna, Al, Aç`) rather than English words
+stranded in a Turkish page.
 
 A card title link is a 22 px box whose `::after` is stretched over the whole card, so
 the box is not the target — the gate measures the pseudo-element's containing block,
