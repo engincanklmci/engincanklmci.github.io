@@ -121,7 +121,7 @@ const VIEWPORTS = [
       document.querySelectorAll('a').forEach(function(a){
         var txt=(a.textContent||'').trim().replace(/\\s+/g,' ');
         var href=a.getAttribute('href')||'';
-        if(/lamplight|cafe-rush|cafe\\/.rush|itch\\.io/i.test(href+' '+txt)) out.push(txt.slice(0,42)+' -> '+href.slice(0,72));
+        if(/lamplight|keyring|cafe-rush|cafe\\/.rush|itch\\.io/i.test(href+' '+txt)) out.push(txt.slice(0,42)+' -> '+href.slice(0,72));
       });
       return JSON.stringify(out);
     })()`);
@@ -163,12 +163,20 @@ const VIEWPORTS = [
     console.log(vp.name.padEnd(16), geo);
     console.log(vp.name.padEnd(16), 'links', links);
 
+    /* The hero pill is the loudest link on the page; it must point at the newest
+       playable rather than a game the visitor met two sections ago. */
+    const hero = await ev(`(function(){var a=document.querySelector('.cta a.primary');
+      return JSON.stringify({txt:(a.textContent||'').trim(),href:a.getAttribute('href')});})()`);
+    const H = JSON.parse(hero || '{}');
+    if (!/KEYRING/.test(H.txt || '')) errors.push(vp.name + ' HERO-CTA-LABEL: ' + hero);
+    if (!/keyring/.test(H.href || '')) errors.push(vp.name + ' HERO-CTA-HREF: ' + hero);
+
     const D = JSON.parse(cards || '{}');
     if (D.cards < 6) errors.push(vp.name + ' CARDS: ' + cards);
     if (D.nested) errors.push(vp.name + ' NESTED-ANCHORS: ' + cards);
     if (D.badHref) errors.push(vp.name + ' BAD-LIVE-HREF: ' + cards);
     if (!/Play|Oyna/.test(D.labels || '')) errors.push(vp.name + ' NO-PLAY-PILL: ' + cards);
-    if (D.live !== 4) errors.push(vp.name + ' LIVE-LINKS: ' + cards);
+    if (D.live !== 5) errors.push(vp.name + ' LIVE-LINKS: ' + cards);
 
     const G = JSON.parse(geo || '{}');
     if (G.overflowX > 0) errors.push(vp.name + ' OVERFLOW-X: ' + G.overflowX + ' ' + JSON.stringify(G.spill));
