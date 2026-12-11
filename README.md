@@ -61,8 +61,15 @@ overflow at 580 px or at desktop widths.
 | File | Role |
 | --- | --- |
 | `index.html` | The entire site — markup, styles, content dictionaries, canvas |
-| `og.png` | 1200×630 social preview, rendered from a canvas at build time |
+| `og.png` | 1200×630 social preview, built by the script below |
+| `tools/make-og.py` | Regenerates `og.png`; reads the colour tokens out of `index.html` so the card cannot drift from the site |
 | `README.md` | This file |
+
+`og.png` is a build output, not a hand-edited asset:
+
+```bash
+python3 tools/make-og.py   # deterministic; two runs produce the same bytes
+```
 
 ## Quick start
 
