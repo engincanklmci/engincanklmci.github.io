@@ -18,8 +18,8 @@ The public portfolio of **Engincan Kelemci** — game developer and full-stack e
 A hand-written portfolio site. No framework, no bundler, no analytics, no fonts
 loaded from a third party — one `index.html` that GitHub Pages serves directly.
 
-The page is ~35 KB of HTML, CSS and JavaScript in a single file. It needs no
-build step, and a `<noscript>` block keeps the six featured projects reachable
+The page is ~39 KB of HTML, CSS and JavaScript in a single file (12.6 KB gzipped).
+It needs no build step, and a `<noscript>` block keeps the eight projects reachable
 when JavaScript is off.
 
 ## How it works
@@ -48,13 +48,29 @@ with an eased ramp.
 **Scroll spy.** The nav highlights the section you are actually reading using a
 second observer with a narrow root margin.
 
+**Play, not read.** Each project card carries two targets: the card itself opens
+the repository, and a pill in the header opens the running thing. The pill is
+labelled `Play` for the two games, `Get` for the sound pack and `Open` for the
+web app, because a single `LIVE` badge on all four said nothing about what
+clicking it would do. Nesting an anchor inside an anchor is invalid HTML, so the
+card's own link is a stretched pseudo-element over the whole surface and the pill
+sits above it in the stacking order.
+
+**Layout that follows the device.** Two queries do the work that a width breakpoint
+cannot. `(orientation: landscape) and (max-height: 560px)` compresses the hero —
+a phone on its side has 390 px of height, and at desktop scale the play button was
+landing below the fold on the first screen a visitor sees. `(pointer: coarse)`
+raises the nav links, the language pill, the footer links and the play pill to 44
+px, because those were built for a cursor. Both are measured, not assumed: the
+harness turns on Chrome's touch emulation, without which `pointer: coarse` never
+matches and the whole rule set goes untested.
+
 ## Accessibility
 
 `prefers-reduced-motion: reduce` is honoured everywhere it matters: the canvas
 draws a single static frame instead of animating, reveals resolve instantly,
 counters jump to their final value, and pointer tilt is never bound. Decorative
-layers are `aria-hidden`. Focus rings are left intact. There is no horizontal
-overflow at 580 px or at desktop widths.
+layers are `aria-hidden`. Focus rings are left intact.
 
 ## Structure
 
@@ -63,6 +79,7 @@ overflow at 580 px or at desktop widths.
 | `index.html` | The entire site — markup, styles, content dictionaries, canvas |
 | `og.png` | 1200×630 social preview, built by the script below |
 | `tools/make-og.py` | Regenerates `og.png`; reads the colour tokens out of `index.html` so the card cannot drift from the site |
+| `tools/shots-site.cjs` | Layout gate: five viewports, touch emulation, screenshots and assertions |
 | `README.md` | This file |
 
 `og.png` is a build output, not a hand-edited asset:
@@ -70,6 +87,24 @@ overflow at 580 px or at desktop widths.
 ```bash
 python3 tools/make-og.py   # deterministic; two runs produce the same bytes
 ```
+
+## Testing
+
+```bash
+node tools/shots-site.cjs
+```
+
+Headless Chrome over CDP, at 1440×900, 1024×768, 390×844, 844×390 and 360×640,
+writing a hero and a work-grid screenshot per viewport to `/tmp/upstate/site-viewports`.
+It asserts: no horizontal document overflow; no anchor or button under 44 px on the
+touch viewports; no body text under 12.5 px; eight cards rendered, four of them with a
+live pill whose href differs from the card's source link; no nested anchors; every live
+href absolute; and that switching to Turkish actually produces `Oyna / Oyna / Al / Aç`
+rather than English words stranded in a Turkish page.
+
+A card title link is a 22 px box whose `::after` is stretched over the whole card, so
+the box is not the target — the gate measures the pseudo-element's containing block,
+otherwise it would fail a hit area no user ever has to find. Latest run: `HATALAR: yok`.
 
 ## Quick start
 
@@ -86,8 +121,9 @@ install.
 
 - **Copy** lives in the `DICT` object, one key per string, `en` and `tr` side by
   side. Keys starting with `data-i18n-html` may contain markup.
-- **Projects** are the `PROJECTS` array: repo id, accent colour, source link,
-  optional live link. Descriptions come from `DICT[lang].projects[id]`.
+- **Projects** are the `PROJECTS` array: repo id, accent colour, source link, and an
+  optional `live` link with a `badge` key (`play`, `get` or `open`) that picks the pill
+  label from the dictionary. Descriptions come from `DICT[lang].projects[id]`.
 - **Stack** is the `BELT` array of `[group, [tools]]` pairs; group names are
   translated through `DICT[lang].groups`.
 - **Palette** is the `:root` custom-property block — amber, sage, clay and sky
@@ -109,7 +145,11 @@ kartları**, kaydırmayla beliren bölümler ve tek seferlik **sayaç animasyonl
 
 `prefers-reduced-motion: reduce` açıksa canvas tek bir duraç kare çiziyor,
 geçişler anında çözülüyor, kart eğimi hiç bağlanmıyor. Dekoratif katmanlar
-`aria-hidden`; 580 px'te de masaüstünde de yatay taşma yok.
+`aria-hidden`. Düzen cihazı takip ediyor: telefon yan çevrildiğinde (390 px yükseklik)
+hero sıkışıyor ve «Oyna» düğmesi ilk ekranın altında kalmıyor, dokunmatik cihazlarda
+ise menü bağlantıları, dil düğmesi ve «Oyna / Al / Aç» pilleri 44 px'e çıkıyor.
+`node tools/shots-site.cjs` beş viewport'ta hem ekran görüntüsü üretiyor hem de
+yatay taşma, dokunma hedefi ve çeviri eksikliklerini doğruluyor.
 
 Metinler `DICT` nesnesinde, projeler `PROJECTS` dizisinde, teknoloji listesi
 `BELT` dizisinde tutulur. Yerelde çalıştırmak için kurulum adımı yok — bir

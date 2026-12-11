@@ -54,7 +54,7 @@ nav.stuck{border-bottom-color:var(--line-soft)}
 .nav-links a{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;
   color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:var(--r-sm);transition:color .18s,background .18s}
 .nav-links a:hover,.nav-links a.on{color:var(--ink);background:var(--surface)}
-.lang{margin-left:8px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;cursor:pointer;
+.lang{margin-left:8px;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;cursor:pointer;
   background:var(--surface);color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:7px 14px;
   transition:border-color .18s,color .18s,transform .18s}
 .lang:hover{border-color:var(--amber);color:var(--amber)}
@@ -119,9 +119,15 @@ h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.025em;margin:0;font-weight:
 .card .go{position:absolute;top:24px;right:22px;color:var(--muted);transition:transform .22s,color .22s}
 .card:hover .go{transform:translate(3px,-3px);color:var(--amber)}
 .card .go svg{width:16px;height:16px;display:block}
-.badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+.badge{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;
   color:var(--sage);border:1px solid rgba(127,182,133,.35);background:rgba(127,182,133,.09);
-  border-radius:999px;padding:3px 9px;margin-left:auto}
+  border-radius:999px;padding:3px 11px;margin-left:auto;text-decoration:none;
+  position:relative;z-index:2;display:inline-flex;align-items:center;transition:background .18s,border-color .18s}
+.badge:hover{background:rgba(127,182,133,.2);border-color:rgba(127,182,133,.6)}
+/* One anchor stretched over the card keeps the whole surface clickable without
+   nesting links, which is the only valid way to carry a second target inside it. */
+.open::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.card h3 a{color:inherit;text-decoration:none}
 
 /* ---------- approach ---------- */
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px}
@@ -133,7 +139,7 @@ h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.025em;margin:0;font-weight:
 /* ---------- toolbelt ---------- */
 .belt{display:grid;grid-template-columns:150px 1fr;gap:14px 24px;align-items:start;
   border:1px solid var(--line-soft);border-radius:var(--r-lg);padding:26px;background:var(--bg-2)}
-.belt dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);padding-top:5px}
+.belt dt{font-family:var(--mono);font-size:12.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);padding-top:5px}
 .belt dd{margin:0;display:flex;flex-wrap:wrap;gap:7px}
 .chip{font-size:13px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);
   border-radius:var(--r-sm);padding:5px 11px;transition:color .16s,border-color .16s,transform .16s;cursor:default}
@@ -148,8 +154,8 @@ h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.025em;margin:0;font-weight:
 footer{padding:44px 0 64px;border-top:1px solid var(--line-soft);margin-top:70px;
   display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 footer small{color:var(--muted);font-family:var(--mono);font-size:12px;letter-spacing:.02em}
-.flinks{display:flex;gap:16px}
-.flinks a{color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;
+.flinks{display:flex;flex-wrap:wrap;gap:10px 18px}
+.flinks a{color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12.5px;
   letter-spacing:.06em;text-transform:uppercase;transition:color .18s}
 .flinks a:hover{color:var(--amber)}
 
@@ -158,6 +164,35 @@ footer small{color:var(--muted);font-family:var(--mono);font-size:12px;letter-sp
 .rv.in{opacity:1;transform:none}
 .stagger>*{transition-delay:calc(var(--i,0) * 70ms)}
 
+/* A phone on its side has 390px of height, not 844. The hero keeps its desktop
+   scale otherwise and the play button — the whole point of the page — lands below
+   the fold on the first screen the visitor sees. */
+@media (orientation:landscape) and (max-height:560px){
+  header{padding:34px 0 26px}
+  .kicker{margin:0 0 12px}
+  h1{font-size:clamp(26px,4.6vw,44px);margin:0 0 14px}
+  .lede{font-size:14px;line-height:1.55;margin:0 0 18px;max-width:74ch}
+  .btn{padding:11px 18px;font-size:14px}
+  .stats{margin:28px 0 0}
+  .stat{padding:14px 16px}
+  section{padding:42px 0}
+  .sec-sub{margin:0 0 22px;font-size:14px}
+  .grid{gap:12px}
+  .card{min-height:0;padding:18px 18px 16px}
+  .belt{padding:18px}
+}
+/* Fine pointers do not need 44px targets, but a thumb does, and the nav was built
+   for a cursor: 30px pills that are easy to miss on a phone. */
+@media (pointer:coarse){
+  .nav-in{padding:10px 18px}
+  .brand{min-height:44px}
+  .nav-links a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px}
+  .lang{min-height:44px;display:inline-flex;align-items:center;padding:0 18px}
+  .flinks a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+  .chip{display:inline-flex;align-items:center;min-height:44px}
+  .badge{min-height:44px;padding:0 18px}
+  .card{padding:22px 20px 20px}
+}
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
   .rv{opacity:1;transform:none;transition:none}
@@ -213,8 +248,8 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
     <p class="sec-sub rv" data-i18n="work.sub">Eight projects that show the range: two games built from one HTML file each, a free sound pack, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.</p>
     <div class="grid rv stagger" id="work-grid"></div>
     <noscript><div class="grid">
-      <a class="card" href="https://github.com/engincanklmci/lamplight"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>LAMPLIGHT</h3></div><p>A one-button warmth arcade in a single HTML file. Zero assets, synthesised audio, difficulty measured by a headless autopilot.</p></a>
-      <a class="card" href="https://github.com/engincanklmci/cafe-rush"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>Cafe Rush</h3></div><p>A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores.</p></a>
+      <a class="card" href="https://github.com/engincanklmci/lamplight"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>LAMPLIGHT</h3></div><p>A one-button warmth arcade in a single HTML file. Zero assets, synthesised audio, difficulty measured by a headless autopilot, six named ranks and a local hall of fame.</p></a>
+      <a class="card" href="https://github.com/engincanklmci/cafe-rush"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>Cafe Rush</h3></div><p>A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, a six-rank ladder and a top-ten hall of fame.</p></a>
       <a class="card" href="https://github.com/engincanklmci/smart-planner"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>Smart Planner</h3></div><p>Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Node + Supabase.</p></a>
       <a class="card" href="https://github.com/engincanklmci/gitfit"><div class="top"><span class="dot" style="background:var(--sage)"></span><h3>gitfit</h3></div><p>A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it.</p></a>
       <a class="card" href="https://github.com/engincanklmci/readmefit"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>readmefit</h3></div><p>Scores any README out of 100 the way a stranger reads it: weighted checks, dead links, ranked fixes.</p></a>
@@ -304,10 +339,11 @@ const DICT = {
     'contact.body':'Open to game development work, interactive product builds, and tooling that makes teams faster. The fastest way to reach me is a GitHub issue on the project you care about.',
     'foot.made':'Hand-built, no framework',
     'live':'LIVE','src':'Source','work.play':'Open the game','work.run':'Read the CLI',
+    'b.play':'Play','b.get':'Get','b.open':'Open',
     'groups':{'Games':'Games','Front end':'Front end','Back end':'Back end','Ops':'Ops','Tools':'Tools'},
     'projects':{
-      'lamplight':{t:'LAMPLIGHT',d:'A one-button warmth arcade in a single HTML file: a flare sweeps a ring of unlit lamps and you press on the primed one. Zero assets, synthesised audio, and a difficulty curve measured by a headless autopilot instead of guessed.',tags:['HTML5 Canvas','WebAudio','Zero assets','Pages']},
-      'cafe-rush':{t:'Cafe Rush',d:'A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, persistent high scores — no build step and no dependencies.',tags:['HTML5 Canvas','WebAudio','TypeScript-free','Pages']},
+      'lamplight':{t:'LAMPLIGHT',d:'A one-button warmth arcade in a single HTML file: a flare sweeps a ring of unlit lamps and you press on the primed one. Zero assets, synthesised audio, a difficulty curve measured by a headless autopilot instead of guessed, and six named ranks with a local hall of fame to chase.',tags:['HTML5 Canvas','WebAudio','Zero assets','Pages']},
+      'cafe-rush':{t:'Cafe Rush',d:'A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, a six-rank shift ladder and a top-ten hall of fame — no build step and no dependencies.',tags:['HTML5 Canvas','WebAudio','TypeScript-free','Pages']},
       'cozy-arcade-sfx':{t:'Cozy Arcade SFX',d:'Twenty-four arcade and UI sound effects as 16-bit WAV, synthesised by a deterministic Python generator — no third-party audio, plus a zero-dependency browser preview page.',tags:['Python','WebAudio','CC0','Free']},
       'smart-planner':{t:'Smart Planner',d:'Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Licence keys, WhatsApp Cloud API reminders and a manager portal on Node + Supabase.',tags:['Node','Supabase','Multi-tenant','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it: nine weighted checks, ranked fixes, exit codes for CI.',tags:['Node CLI','GitHub API','DX']},
@@ -336,10 +372,11 @@ const DICT = {
     'contact.body':'Oyun geliştirme, etkileşimli ürün inşası ve ekipleri hızlandıran araçlar için açığım. Bana ulaşmanın en hızlı yolu, ilgilendiğin projede bir GitHub issue açmak.',
     'foot.made':'El yapımı, framework yok',
     'live':'CANLI','src':'Kaynak','work.play':'Oyunu aç','work.run':'CLI’ı incele',
+    'b.play':'Oyna','b.get':'Al','b.open':'Aç',
     'groups':{'Games':'Oyun','Front end':'Ön yüz','Back end':'Arka uç','Ops':'Operasyon','Tools':'Araçlar'},
     'projects':{
-      'lamplight':{t:'LAMPLIGHT',d:'Tek HTML dosyasında tek tuşlu bir sıcaklık arcade oyunu: bir kıvılcım sönük lambaların halkasında döner, sen hazır lambanın önünden geçerken basarsın. Sıfır asset, sentezlenmiş ses — ve tahminle değil, headless bir autopilotla ölçülmüş zorluk eğrisi.',tags:['HTML5 Canvas','WebAudio','Sıfır asset','Pages']},
-      'cafe-rush':{t:'Cafe Rush',d:'Tek HTML dosyasında tek tuşlu rahat bir arcade oyunu. Canvas çizimi, sentezlenmiş WebAudio, EN/TR arayüz, kalıcı yüksek skorlar — build adımı yok, bağımlılık yok.',tags:['HTML5 Canvas','WebAudio','Bağımlılıksız','Pages']},
+      'lamplight':{t:'LAMPLIGHT',d:'Tek HTML dosyasında tek tuşlu bir sıcaklık arcade oyunu: bir kıvılcım sönük lambaların halkasında döner, sen hazır lambanın önünden geçerken basarsın. Sıfır asset, sentezlenmiş ses — ve tahminle değil, headless bir autopilotla ölçülmüş zorluk eğrisi, ayrıca kovalanacak altı isimli rütbe ve cihazda kalan bir şeref listesi.',tags:['HTML5 Canvas','WebAudio','Sıfır asset','Pages']},
+      'cafe-rush':{t:'Cafe Rush',d:'Tek HTML dosyasında tek tuşlu rahat bir arcade oyunu. Canvas çizimi, sentezlenmiş WebAudio, EN/TR arayüz, altı rütbelik vardiya merdiveni ve ilk ona kalan şeref listesi — build adımı yok, bağımlılık yok.',tags:['HTML5 Canvas','WebAudio','Bağımlılıksız','Pages']},
       'cozy-arcade-sfx':{t:'Cozy Arcade SFX',d:'Deterministik bir Python üreticisinden çıkan 24 arcade ve arayüz ses efekti, 16-bit WAV olarak — üçüncü taraf ses yok, üstüne sıfır bağımlılıklı bir tarayıcı önizleme sayfası.',tags:['Python','WebAudio','CC0','Ücretsiz']},
       'smart-planner':{t:'Smart Planner',d:'Kuaför, klinik ve hizmet işletmeleri için çok kiracılı randevu ve CRM platformu. Lisans anahtarları, WhatsApp Cloud API hatırlatmaları ve yönetici portalı; Node + Supabase üzerinde.',tags:['Node','Supabase','Çok kiracılı','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'Bir GitHub profilini bir işe alım uzmanının okuduğu gibi puanlayan, sıfır bağımlılıklı CLI: dokuz ağırlıklı kontrol, sıralı düzeltmeler, CI için çıkış kodları.',tags:['Node CLI','GitHub API','DX']},
@@ -351,14 +388,14 @@ const DICT = {
 };
 
 const PROJECTS = [
-  { id:'lamplight', color:'var(--amber)', href:'https://github.com/engincanklmci/lamplight', live:'https://engincanklmci.github.io/lamplight/', badge:'live' },
-  { id:'cafe-rush', color:'var(--amber)', href:'https://github.com/engincanklmci/cafe-rush', live:'https://engincanklmci.github.io/cafe-rush/', badge:'live' },
-  { id:'cozy-arcade-sfx', color:'var(--sage)', href:'https://github.com/engincanklmci/cozy-arcade-sfx', live:'https://engincanklmci.itch.io/cozy-arcade-sfx', badge:'live' },
+  { id:'lamplight', color:'var(--amber)', href:'https://github.com/engincanklmci/lamplight', live:'https://engincanklmci.github.io/lamplight/', badge:'play' },
+  { id:'cafe-rush', color:'var(--amber)', href:'https://github.com/engincanklmci/cafe-rush', live:'https://engincanklmci.github.io/cafe-rush/', badge:'play' },
+  { id:'cozy-arcade-sfx', color:'var(--sage)', href:'https://github.com/engincanklmci/cozy-arcade-sfx', live:'https://engincanklmci.itch.io/cozy-arcade-sfx', badge:'get' },
   { id:'smart-planner', color:'var(--sky)', href:'https://github.com/engincanklmci/smart-planner' },
   { id:'gitfit', color:'var(--sage)', href:'https://github.com/engincanklmci/gitfit' },
   { id:'readmefit', color:'var(--sky)', href:'https://github.com/engincanklmci/readmefit' },
   { id:'shiplog', color:'var(--sage)', href:'https://github.com/engincanklmci/shiplog' },
-  { id:'aura-daily-flow', color:'var(--clay)', href:'https://github.com/engincanklmci/aura-daily-flow', live:'https://aura-healthtracker.vercel.app/', badge:'live' }
+  { id:'aura-daily-flow', color:'var(--clay)', href:'https://github.com/engincanklmci/aura-daily-flow', live:'https://aura-healthtracker.vercel.app/', badge:'open' }
 ];
 
 const BELT = [
@@ -378,13 +415,18 @@ function renderWork(){
   const L = DICT[lang];
   document.getElementById('work-grid').innerHTML = PROJECTS.map((p,i)=>{
     const d = L.projects[p.id];
-    return `<a class="card" href="${p.href}" target="_blank" rel="noopener" style="--i:${i}" data-tilt>
+    /* The badge used to read LIVE and go nowhere: the whole card pointed at the
+       repository. Someone who wants to run the game should not have to hunt for the
+       link, so the pill is the live target and the title is the source. */
+    return `<article class="card" style="--i:${i}" data-tilt>
       <span class="go">${ARROW}</span>
-      <div class="top"><span class="dot" style="background:${p.color}"></span><h3>${d.t}</h3>
-        ${p.badge ? `<span class="badge">${L.live}</span>` : ''}</div>
+      <div class="top"><span class="dot" style="background:${p.color}"></span>
+        <h3><a class="open" href="${p.href}" target="_blank" rel="noopener">${d.t}</a></h3>
+        ${p.live ? `<a class="badge" href="${p.live}" target="_blank" rel="noopener">${L['b.' + p.badge]}</a>` : ''}</div>
       <p>${d.d}</p>
       <div class="tags">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
-    </a>`;
+      <a class="open stretched" href="${p.href}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+    </article>`;
   }).join('');
   bindTilt();
 }
