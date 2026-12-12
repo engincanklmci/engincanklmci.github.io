@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engincan Kelemci — Game Developer & Full-Stack Engineer</title>
-<meta name="description" content="Portfolio of Engincan Kelemci: browser and mobile games, offline-first apps, and the tooling behind them. Play KEYRING, LAMPLIGHT and Cafe Rush in the browser, read the code, run the CLI.">
+<meta name="description" content="Portfolio of Engincan Kelemci: browser and mobile games, offline-first apps, and the tooling behind them. Play KEYRING, TIDEMARK, BLACKLINE and Cafe Rush in the browser, read the code, run the CLI.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Engincan Kelemci — Game Developer & Full-Stack Engineer">
 <meta property="og:description" content="I ship playable things: browser & mobile games, offline-first apps, and the tooling behind them.">
@@ -245,12 +245,14 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
 
   <section id="work">
     <div class="sec-head"><span class="sec-num">01</span><h2 data-i18n="work.title">Selected work</h2></div>
-    <p class="sec-sub rv" data-i18n="work.sub">Nine projects that show the range: three games built from one HTML file each, a free sound pack, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.</p>
+    <p class="sec-sub rv" data-i18n="work.sub">Eleven projects that show the range: five games built from one HTML file each, a free sound pack, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.</p>
     <div class="grid rv stagger" id="work-grid"></div>
     <noscript><div class="grid">
       <a class="card" href="https://github.com/engincanklmci/keyring"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>KEYRING</h3></div><p>A piano you play by tapping a ring. Six original pieces composed at load from fixed seeds, synthesised WebAudio voices, an eight-rank ladder and a nickname board — one offline HTML file.</p></a>
       <a class="card" href="https://github.com/engincanklmci/lamplight"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>LAMPLIGHT</h3></div><p>A one-button warmth arcade in a single HTML file. Zero assets, synthesised audio, difficulty measured by a headless autopilot, six named ranks and a local hall of fame.</p></a>
       <a class="card" href="https://github.com/engincanklmci/cafe-rush"><div class="top"><span class="dot" style="background:var(--amber)"></span><h3>Cafe Rush</h3></div><p>A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, a six-rank ladder and a top-ten hall of fame.</p></a>
+      <a class="card" href="https://github.com/engincanklmci/tidemark"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>TIDEMARK</h3></div><p>A piano you play with two hands on one mark. Six original pieces composed at load, synthesised felt piano, an eight-rank ladder measured against clean runs — one offline HTML file.</p></a>
+      <a class="card" href="https://github.com/engincanklmci/blackline"><div class="top"><span class="dot" style="background:var(--clay)"></span><h3>BLACKLINE</h3></div><p>A turn-based tactical puzzle in a single HTML file. Five vault sectors, three action points a turn, and a danger overlay produced by the same function as the outcome — 904 headless assertions.</p></a>
       <a class="card" href="https://github.com/engincanklmci/smart-planner"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>Smart Planner</h3></div><p>Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Node + Supabase.</p></a>
       <a class="card" href="https://github.com/engincanklmci/gitfit"><div class="top"><span class="dot" style="background:var(--sage)"></span><h3>gitfit</h3></div><p>A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it.</p></a>
       <a class="card" href="https://github.com/engincanklmci/readmefit"><div class="top"><span class="dot" style="background:var(--sky)"></span><h3>readmefit</h3></div><p>Scores any README out of 100 the way a stranger reads it: weighted checks, dead links, ranked fixes.</p></a>
@@ -308,6 +310,8 @@ body.no-motion .rv{opacity:1;transform:none;transition:none}
       <a href="https://github.com/engincanklmci/keyring">KEYRING</a>
       <a href="https://github.com/engincanklmci/lamplight">LAMPLIGHT</a>
       <a href="https://github.com/engincanklmci/cafe-rush">Cafe Rush</a>
+      <a href="https://github.com/engincanklmci/tidemark">TIDEMARK</a>
+      <a href="https://github.com/engincanklmci/blackline">BLACKLINE</a>
       <a href="https://github.com/engincanklmci/cozy-arcade-sfx">Cozy Arcade SFX</a>
       <a href="https://github.com/engincanklmci/gitfit">gitfit</a>
       <a href="https://github.com/engincanklmci/readmefit">readmefit</a>
@@ -330,7 +334,7 @@ const DICT = {
     'stat.repos':'public repositories','stat.deps':'dependencies in the flagship game',
     'stat.langs':'interface languages, everywhere','stat.source':'source published',
     'work.title':'Selected work',
-    'work.sub':"Nine projects that show the range: three games built from one HTML file each, a free sound pack, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.",
+    'work.sub':"Eleven projects that show the range: five games built from one HTML file each, a free sound pack, a multi-tenant SaaS, three developer CLIs, and a fully client-side product app.",
     'approach.title':'How I work','approach.sub':'Opinions earned by shipping, not by reading about shipping.',
     'a1.t':'Finished beats polished','a1.b':'A playable build with real state, saves and edge cases teaches more than a perfect mockup. I scope to something I can complete, then iterate on the thing that exists.',
     'a2.t':'Small surface area','a2.b':'Cafe Rush and LAMPLIGHT are each one file with zero dependencies. Smart Planner keeps tenancy in the database, not in application cleverness. Fewer moving parts means fewer ways to break at 3am.',
@@ -347,6 +351,8 @@ const DICT = {
       'keyring':{t:'KEYRING',d:'A piano you play by tapping a ring. Four registers orbit one strike mark, and a tap where a key crosses it plays that note. Six original pieces are composed at load from fixed seeds and the piano is synthesised on WebAudio — no MIDI, no audio files, no dependencies, no network.',tags:['HTML5 Canvas','WebAudio','Procedural audio','Pages']},
       'lamplight':{t:'LAMPLIGHT',d:'A one-button warmth arcade in a single HTML file: a flare sweeps a ring of unlit lamps and you press on the primed one. Zero assets, synthesised audio, a difficulty curve measured by a headless autopilot instead of guessed, and six named ranks with a local hall of fame to chase.',tags:['HTML5 Canvas','WebAudio','Zero assets','Pages']},
       'cafe-rush':{t:'Cafe Rush',d:'A one-button cozy arcade game in a single HTML file. Canvas rendering, synthesised WebAudio, EN/TR interface, a six-rank shift ladder and a top-ten hall of fame — no build step and no dependencies.',tags:['HTML5 Canvas','WebAudio','TypeScript-free','Pages']},
+      'tidemark':{t:'TIDEMARK',d:'A piano you play with two hands on one mark. Six original pieces composed at load from fixed seeds, judged on a 90/150/180 ms window with a 400 ms same-lane floor, so a tap can never straddle two notes. Synthesised felt piano, an eight-rank ladder measured against clean runs, and one offline HTML file.',tags:['HTML5 Canvas','WebAudio','Procedural composition','Pages']},
+      'blackline':{t:'BLACKLINE',d:'A turn-based tactical puzzle in a single HTML file — the deliberate opposite of the rest of the catalogue. Five vault sectors, three action points a turn, and the danger overlay is the rule rather than a hint: the game runs the real end-of-turn world step for every tile you could stand on and hatches the ones that would cost hull. 904 headless assertions, zero dependencies, zero assets, zero network.',tags:['Turn-based','HTML5 Canvas','Deterministic sim','Pages']},
       'cozy-arcade-sfx':{t:'Cozy Arcade SFX',d:'Twenty-four arcade and UI sound effects as 16-bit WAV, synthesised by a deterministic Python generator — no third-party audio, plus a zero-dependency browser preview page.',tags:['Python','WebAudio','CC0','Free']},
       'smart-planner':{t:'Smart Planner',d:'Multi-tenant appointment and CRM platform for salons, clinics and service businesses. Licence keys, WhatsApp Cloud API reminders and a manager portal on Node + Supabase.',tags:['Node','Supabase','Multi-tenant','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'A zero-dependency CLI that scores a GitHub profile the way a hiring manager reads it: nine weighted checks, ranked fixes, exit codes for CI.',tags:['Node CLI','GitHub API','DX']},
@@ -381,6 +387,8 @@ const DICT = {
       'keyring':{t:'KEYRING',d:'Halkaya dokunarak çaldığın bir piyano. Dört kayıt tek bir işaretin etrafında döner; tuş o işareti geçerken dokunursan piyano o notayı çalar. Altı orijinal parça yükleme anında sabit tohumlardan üretilir, piyano sesi WebAudio ile gerçek zamanlı sentezlenir — MIDI yok, ses dosyası yok, bağımlılık yok, ağ isteği yok.',tags:['HTML5 Canvas','WebAudio','Prosedürel ses','Pages']},
       'lamplight':{t:'LAMPLIGHT',d:'Tek HTML dosyasında tek tuşlu bir sıcaklık arcade oyunu: bir kıvılcım sönük lambaların halkasında döner, sen hazır lambanın önünden geçerken basarsın. Sıfır asset, sentezlenmiş ses — ve tahminle değil, headless bir autopilotla ölçülmüş zorluk eğrisi, ayrıca kovalanacak altı isimli rütbe ve cihazda kalan bir şeref listesi.',tags:['HTML5 Canvas','WebAudio','Sıfır asset','Pages']},
       'cafe-rush':{t:'Cafe Rush',d:'Tek HTML dosyasında tek tuşlu rahat bir arcade oyunu. Canvas çizimi, sentezlenmiş WebAudio, EN/TR arayüz, altı rütbelik vardiya merdiveni ve ilk ona kalan şeref listesi — build adımı yok, bağımlılık yok.',tags:['HTML5 Canvas','WebAudio','Bağımlılıksız','Pages']},
+      'tidemark':{t:'TIDEMARK',d:'Tek bir işareti iki elle çaldığın bir piyano. Altı orijinal parça yükleme anında sabit tohumlardan üretilir. Vuruşlar 90/150/180 ms pencerelerinde değerlendirilir, aynı şeritte iki nota arasında en az 400 ms vardır — yani tek bir dokunuş asla iki nota arasında bölünemez. Sentezlenmiş keçe piyano, temiz koşulara karşı ölçülmüş sekiz rütbelik merdiven ve tek bir çevrimdışı HTML dosyası.',tags:['HTML5 Canvas','WebAudio','Prosedürel beste','Pages']},
+      'blackline':{t:'BLACKLINE',d:'Tek HTML dosyasında sıra tabanlı bir taktik bulmaca — kataloğun geri kalanının bilinçli tersi. Beş kasa sektörü, turda üç eylem puanı. Tehlike katmanı ipucu değil, kuralın kendisi: oyun, basabileceğin her kare için turu bitirdiğinde gerçekten olacakları çalıştırır ve gövdeye mal olacak kareleri tarayla boyar. 904 headless doğrulama, sıfır bağımlılık, sıfır asset, sıfır ağ isteği.',tags:['Sıra tabanlı','HTML5 Canvas','Deterministik simülasyon','Pages']},
       'cozy-arcade-sfx':{t:'Cozy Arcade SFX',d:'Deterministik bir Python üreticisinden çıkan 24 arcade ve arayüz ses efekti, 16-bit WAV olarak — üçüncü taraf ses yok, üstüne sıfır bağımlılıklı bir tarayıcı önizleme sayfası.',tags:['Python','WebAudio','CC0','Ücretsiz']},
       'smart-planner':{t:'Smart Planner',d:'Kuaför, klinik ve hizmet işletmeleri için çok kiracılı randevu ve CRM platformu. Lisans anahtarları, WhatsApp Cloud API hatırlatmaları ve yönetici portalı; Node + Supabase üzerinde.',tags:['Node','Supabase','Çok kiracılı','WhatsApp API']},
       'gitfit':{t:'gitfit',d:'Bir GitHub profilini bir işe alım uzmanının okuduğu gibi puanlayan, sıfır bağımlılıklı CLI: dokuz ağırlıklı kontrol, sıralı düzeltmeler, CI için çıkış kodları.',tags:['Node CLI','GitHub API','DX']},
@@ -395,6 +403,8 @@ const PROJECTS = [
   { id:'keyring', color:'var(--amber)', href:'https://github.com/engincanklmci/keyring', live:'https://engincanklmci.github.io/keyring/', badge:'play' },
   { id:'lamplight', color:'var(--amber)', href:'https://github.com/engincanklmci/lamplight', live:'https://engincanklmci.github.io/lamplight/', badge:'play' },
   { id:'cafe-rush', color:'var(--amber)', href:'https://github.com/engincanklmci/cafe-rush', live:'https://engincanklmci.github.io/cafe-rush/', badge:'play' },
+  { id:'tidemark', color:'var(--sky)', href:'https://github.com/engincanklmci/tidemark', live:'https://engincanklmci.github.io/tidemark/', badge:'play' },
+  { id:'blackline', color:'var(--clay)', href:'https://github.com/engincanklmci/blackline', live:'https://engincanklmci.github.io/blackline/', badge:'play' },
   { id:'cozy-arcade-sfx', color:'var(--sage)', href:'https://github.com/engincanklmci/cozy-arcade-sfx', live:'https://engincanklmci.itch.io/cozy-arcade-sfx', badge:'get' },
   { id:'smart-planner', color:'var(--sky)', href:'https://github.com/engincanklmci/smart-planner' },
   { id:'gitfit', color:'var(--sage)', href:'https://github.com/engincanklmci/gitfit' },
