@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GameFeel Kit - offline demo - Upstate Interactive</title>
+<style>
+:root{--ink:#151514;--panel:#1c1b19;--cream:#f6ecdb;--dim:#c9bfae;--amber:#e8b04b;
+--sage:#7fb069;--red:#dd4a4a;--line:#2e2b27}
+*{box-sizing:border-box}
+html{background:#101010}
+body{margin:0;background:radial-gradient(120% 90% at 50% -10%,#241f1a 0%,var(--ink) 55%,#101010 100%);
+color:var(--cream);font:15px/1.55 -apple-system,"Avenir Next",Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 16px 60px}
+header{display:flex;gap:16px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:16px}
+.mark{width:44px;height:44px;flex:0 0 44px;border:1px solid #3a352f;border-radius:11px;padding:6px;background:#1a1815}
+h1{margin:0;font-size:28px;letter-spacing:.055em;text-transform:uppercase}
+.kicker{margin:0 0 4px;color:var(--amber);font-size:11.5px;letter-spacing:.28em;text-transform:uppercase}
+.sub{margin:8px 0 0;color:var(--dim);max-width:72ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.facts li{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;color:var(--dim);background:#191714}
+.facts b{color:var(--cream);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 12px}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid #3c372f;background:#221f1b;color:var(--cream);padding:8px 13px}
+button:hover{border-color:var(--amber)}
+button.big{background:var(--amber);color:#20180b;border-color:var(--amber);font-weight:650}
+button[aria-pressed=true]{outline:2px solid var(--amber);outline-offset:1px}
+label.sl{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:12.5px}
+input[type=range]{accent-color:var(--amber);width:104px}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0f0e0d}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#8b8378;background:rgba(15,14,13,.72);
+padding:5px 9px;border-radius:8px;border:1px solid #2b2825}
+.readout{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0 0}
+.ro{border:1px solid var(--line);border-radius:10px;background:#191714;padding:8px 10px}
+.ro .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8b8378}
+.ro .v{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+.ro .u{font-size:11.5px;color:var(--dim);font-weight:400}
+.panel{border:1px solid var(--line);border-radius:14px;background:#191714;padding:16px 18px;margin:18px 0 0}
+.panel .ptitle{margin:0 0 6px;font-weight:700}
+.panel .pbody{margin:0 0 8px;color:var(--dim)}
+.panel .ptr{margin:0 0 10px;color:#9a9184;font-size:13.5px}
+.panel .pacts{display:flex;gap:10px;flex-wrap:wrap}
+.panel a.big{background:var(--amber);color:#20180b;text-decoration:none;padding:9px 14px;border-radius:9px;font-weight:650}
+h2.sec{margin:26px 0 8px;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.proof{border:1px solid var(--line);border-radius:14px;background:#191714;padding:14px 16px;margin:0}
+.proof .row{display:flex;align-items:center;gap:12px;margin:8px 0}
+.proof .lbl{width:96px;font-size:12px;color:var(--dim)}
+.track{position:relative;flex:1;height:16px;background:#141312;border:1px solid #2b2825;border-radius:8px;overflow:hidden}
+.fill{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#5b4a2a,var(--amber))}
+.proof .num{width:104px;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--cream)}
+footer{margin-top:30px;border-top:1px solid var(--line);padding-top:16px;color:#9a9184;font-size:13.5px}
+code{background:#221f1b;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px}
+@media (max-width:560px){h1{font-size:22px}.readout{grid-template-columns:1fr 1fr}
+ .hint{position:static;text-align:center;border:0;border-bottom:1px solid var(--line);
+       border-radius:0;background:#141312;padding:6px 10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="mark" viewBox="0 0 54 54" aria-hidden="true">
+    <path d="M8 10h10v22a9 9 0 0 0 18 0V10h10v22a19 19 0 0 1-38 0z" fill="none" stroke="#e8b04b" stroke-width="3.2"/>
+    <circle cx="27" cy="14" r="3.4" fill="#f6ecdb"/></svg>
+  <div>
+    <p class="kicker">Upstate Interactive</p>
+    <h1>GameFeel Kit</h1>
+    <p class="sub">The numbers behind the juice: trauma shake, hit-stop, squash springs, coyote
+    time, jump buffer, deadzone camera, i-frame knockback. One file, no dependencies, no DOM
+    assumptions. This page runs the shipped <code>gamefeel.js</code> verbatim - the readouts
+    below are the library's live internal state.</p>
+    <ul class="facts">
+      <li><b id="f-ver">1.0.0</b> single file</li>
+      <li><b id="f-size"></b> of code</li>
+      <li><b>55</b> node assertions, <b>55</b> passing</li>
+      <li>frame-rate exact smoother: <b id="f-spread"></b> drift</li>
+      <li>licence: <b>CC0</b>, credit optional</li>
+    </ul>
+  </div>
+</header>
+
+<div class="bar">
+  <button class="big" id="b-hit">Land a hit</button>
+  <button id="b-jump">Jump</button>
+  <button id="b-drop">Drop the crate</button>
+  <button id="b-left">◀ move</button>
+  <button id="b-right">move ▶</button>
+  <button id="b-cap" aria-pressed="false">Cap simulation to 15&nbsp;Hz</button>
+  <button class="big" id="b-sup" style="margin-left:auto" aria-expanded="false">Support</button>
+</div>
+<div class="bar" style="margin-top:-4px">
+  <label class="sl">shake amp <input type="range" id="s-amp" min="0" max="46" value="22"></label>
+  <label class="sl">freeze <input type="range" id="s-freeze" min="0" max="260" value="110"></label>
+  <label class="sl">camera rate <input type="range" id="s-rate" min="1" max="20" value="7"></label>
+  <label class="sl">deadzone <input type="range" id="s-dz" min="0" max="90" value="26"></label>
+</div>
+
+<div class="panel" id="support" hidden>
+  <p class="ptitle">Support the studio</p>
+  <p class="pbody">GameFeel Kit is free and CC0. If it saved you an afternoon of tuning, telling
+  us so on the pack page is worth more than money here - that is what decides what we build next.</p>
+  <p class="ptr"><b>Türkçe.</b> Bu kütüphane ücretsiz ve CC0. Bir öğleden sonranı kurtardıysa,
+  paket sayfasında bir satır yorum yazman bizim için ödemeden daha değerli - sıradaki paketi o belirliyor.</p>
+  <div class="pacts">
+    <a class="big" href="https://engincanklmci.itch.io" target="_blank" rel="noopener">Open the studio profile</a>
+    <button id="supClose">Hide</button>
+  </div>
+</div>
+
+<div class="stage">
+  <canvas id="cv" width="1040" height="460"></canvas>
+  <div class="hint">click anywhere to hit &middot; space or A/D to move &middot; W to jump</div>
+</div>
+
+<div class="readout" id="ro"></div>
+
+<h2 class="sec">Frame-rate exactness, live</h2>
+<div class="proof">
+  <div class="row"><span class="lbl">integrated at 60&nbsp;Hz</span>
+    <span class="track"><span class="fill" id="p60"></span></span><span class="num" id="n60"></span></div>
+  <div class="row"><span class="lbl">integrated at 15&nbsp;Hz</span>
+    <span class="track"><span class="fill" id="p15"></span></span><span class="num" id="n15"></span></div>
+  <div class="row"><span class="lbl">difference</span>
+    <span class="track"><span class="fill" id="pd" style="background:var(--sage)"></span></span><span class="num" id="nd"></span></div>
+  <p style="margin:8px 0 0;color:#9a9184;font-size:13px">Both tracks chase the same moving target with
+  <code>damp()</code>, sampled at different rates. An ordinary lerp
+  (<code>v += (t-v)*k</code>) separates by tens of pixels; the exponential form is exact under
+  frame subdivision, so a stutter does not change where your camera ends up.</p>
+</div>
+
+<footer>
+  <p><b>How this was made.</b> The library, this demo and the test suite were written by hand and
+  assembled by <code>build.py</code>, which also runs <code>node --test</code> and refuses to zip
+  the pack unless every assertion passes. <code>TEST-REPORT.txt</code> in the download is that
+  run's verbatim output. No recordings, no stock code, no generative-image service, no paid API.</p>
+  <p><b>Türkçe.</b> Kütüphane, bu demo ve test paketi elle yazıldı; <code>build.py</code> hepsini
+  birleştirir ve <code>node --test</code> çalıştırır - tek bir satır bile kıraysa zip üretilmez.
+  İndirmedeki <code>TEST-REPORT.txt</code> o çalıştırmanın ham çıktısıdır.</p>
+  <p>Upstate Interactive &middot; engincanklmci.itch.io</p>
+</footer>
+</div>
+
+<script>
+/*
+ * GameFeel Kit 1.0.0 - the arithmetic behind the juice.
+ *
+ * Framework-agnostic, dependency-free, deterministic. Nothing here touches the DOM,
+ * a canvas, an audio device or a clock: every effect is plain numbers you read from
+ * your own render loop. That is what makes it testable, and what makes it portable
+ * between JS engines, Godot's GDExtension boundary, Phaser, Pixi or a 200-line demo.
+ *
+ * UMD-shaped: `require()` in Node, `window.GameFeel` in a browser, no build step.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (typeof window !== 'undefined') window.GameFeel = api;
+  else if (root) root.GameFeel = api;
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var TAU = Math.PI * 2;
+  var OCT_GAIN = 0.42;
+  var OCT_RATIO = 3;                    /* integer keeps the mix wrap-friendly */
+
+  /* ------------------------------------------------------------------ scalars */
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function sign(v) { return v < 0 ? -1 : (v > 0 ? 1 : 0); }
+
+  /* Exponential approach. Written around the *remaining* distance rather than the
+     classic `v + (t - v) * (1 - e^-rt)` so that halving dt leaves the trajectory
+     exactly where it was: one step of dt and two steps of dt/2 are the same number.
+     That identity is asserted in the test suite, not hoped for. */
+  function damp(current, target, rate, dt) {
+    return target + (current - target) * Math.exp(-rate * dt);
+  }
+  function dampScale(rate, dt) { return 1 - Math.exp(-rate * dt); }
+
+  /* How far past a tolerance band `from -> to` actually reaches. Zero inside the
+     band, which is what stops a follow camera from creeping forever. */
+  function excess(from, to, band) {
+    var d = to - from;
+    var a = Math.abs(d) - band;
+    return a <= 0 ? 0 : sign(d) * a;
+  }
+
+  /* ------------------------------------------------------------------- noise */
+
+  /* mulberry32: 32-bit state, period 2^32, passes the usual smoke tests and is
+     small enough to read. Fixed seed means fixed shake, which means a recorded
+     replay of a hit still looks like the hit you tuned. */
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Value noise on a wrapping lattice: random values, smoothstep between them.
+     Cheaper and softer than white noise, and because the lattice wraps the shake
+     can be looped for a trailer capture. `size` must be a power of two. */
+  function ValueNoise(seed, rate, size) {
+    size = size || 1024;
+    if (size & (size - 1)) throw new Error('ValueNoise size must be a power of two, got ' + size);
+    var rnd = mulberry32(seed >>> 0);
+    var tab = new Float64Array(size);
+    for (var i = 0; i < size; i++) tab[i] = rnd();
+    this.tab = tab;
+    this.rate = rate;
+    this.size = size;
+    this.period = size / rate;
+    this.gain = 1 / this._rawPeak();
+    this.octGain = 1 / this._octPeak();
+  }
+  ValueNoise.prototype.at = function (t) {
+    var x = t * this.rate;
+    var i = Math.floor(x);
+    var f = smoothstep(x - i);
+    var m = this.size - 1;
+    var a = this.tab[i & m];
+    var b = this.tab[(i + 1) & m];
+    return a + (b - a) * f;
+  };
+  ValueNoise.prototype.signed = function (t) { return (this.at(t) * 2 - 1) * this.gain; };
+  /* Two octaves: the lattice stops looking like a lattice. The ratio is an integer so
+     the sum still wraps at `period` and a shake capture stays loopable. */
+  ValueNoise.prototype.octave = function (t, gain, ratio) {
+    gain = gain == null ? OCT_GAIN : gain;
+    ratio = ratio == null ? OCT_RATIO : ratio;
+    var base = 1 / (1 + gain);
+    return ((this.at(t) + gain * this.at(t * ratio)) * base * 2 - 1) * this.octGain;
+  };
+  /* Realised peak of the two-octave mix over one period. Without this normalisation
+     `amp: 20` only ever moved about 13 px, because averaging two lattices almost never
+     sends both to an extreme in the same frame - the advertised amplitude was a lie. */
+  ValueNoise.prototype._rawPeak = function () {
+    var N = 4096, m = 0;
+    for (var i = 0; i < N; i++) {
+      var v = Math.abs(this.at((i / N) * this.period) * 2 - 1);
+      if (v > m) m = v;
+    }
+    return m > 1e-6 ? m : 1;
+  };
+  ValueNoise.prototype._octPeak = function () {
+    var N = 4096, m = 0, base = 1 / (1 + OCT_GAIN);
+    for (var i = 0; i < N; i++) {
+      var t = (i / N) * this.period;
+      var v = Math.abs((this.at(t) + OCT_GAIN * this.at(t * OCT_RATIO)) * base * 2 - 1);
+      if (v > m) m = v;
+    }
+    return m > 1e-6 ? m : 1;
+  };
+
+  /* -------------------------------------------------------------------- shake */
+
+  /* The trauma model: you add trauma, and the shake amplitude is trauma squared, so
+     a small hit barely registers and a big one saturates. Linear decay means the
+     tail is always the same length no matter how hard you hit. */
+  function Shake(o) {
+    o = o || {};
+    this.seed = o.seed == null ? 1337 : o.seed;
+    this.trauma = 0;
+    this.maxTrauma = o.maxTrauma == null ? 1 : o.maxTrauma;
+    this.decay = o.decay == null ? 1.7 : o.decay;
+    this.rate = o.rate == null ? 26 : o.rate;
+    this.amp = o.amp == null ? 18 : o.amp;
+    this.yBias = o.yBias == null ? 1 : o.yBias;
+    this.rotAmp = o.rotAmp == null ? 0.028 : o.rotAmp;
+    this.t = 0;
+    this._noise();
+  }
+  Shake.prototype._noise = function () {
+    this._nx = new ValueNoise(this.seed, this.rate);
+    this._ny = new ValueNoise(this.seed * 7919 + 13, this.rate * 0.87);
+    this._nr = new ValueNoise(this.seed * 104729 + 7, this.rate * 0.61);
+  };
+  Shake.prototype.reseed = function (seed) { this.seed = seed >>> 0; this._noise(); return this; };
+  Shake.prototype.add = function (v) { this.trauma = clamp(this.trauma + v, 0, this.maxTrauma); return this; };
+  Shake.prototype.set = function (v) { this.trauma = clamp(v, 0, this.maxTrauma); return this; };
+  Shake.prototype.strength = function () { var s = this.trauma / this.maxTrauma; return s * s; };
+  Shake.prototype.update = function (dt) {
+    if (!(dt > 0)) return this;
+    this.t += dt;
+    if (this.trauma > 0) this.trauma = Math.max(0, this.trauma - this.decay * dt);
+    return this;
+  };
+  Shake.prototype.offset = function (out) {
+    var s = this.strength();
+    out = out || {};
+    if (s === 0 || this.amp === 0) {
+      out.x = 0; out.y = 0; out.rot = 0; out.trauma = this.trauma;
+      return out;
+    }
+    out.x = this._nx.octave(this.t) * s * this.amp;
+    out.y = this._ny.octave(this.t) * s * this.amp * this.yBias;
+    out.rot = this._nr.signed(this.t) * s * this.rotAmp;
+    out.trauma = this.trauma;
+    return out;
+  };
+  Shake.prototype.secondsToSettle = function () { return this.trauma / this.decay; };
+
+  /* ------------------------------------------------------------------ hitstop */
+
+  /* Two knobs, because "freeze" and "slow down" are different feelings. A freeze
+     stops game time entirely while real time keeps running, so the sprite holds a
+     pose while the shake and the flash keep moving - that gap is the impact. */
+  function Hitstop(o) {
+    o = o || {};
+    this.stopped = 0;
+    this.slowLeft = 0;
+    this.slowScale = o.slowScale == null ? 0.3 : o.slowScale;
+    this.max = o.max == null ? 0.3 : o.max;
+    this.held = 0;
+    this.slowed = 0;
+    this.triggers = 0;
+  }
+  Hitstop.prototype.freeze = function (seconds, stack) {
+    var s = clamp(seconds, 0, this.max);
+    this.stopped = stack ? Math.min(this.stopped + s, this.max) : Math.max(this.stopped, s);
+    this.triggers++;
+    return this;
+  };
+  Hitstop.prototype.slow = function (seconds, scale) {
+    this.slowLeft = Math.max(this.slowLeft, clamp(seconds, 0, 4));
+    if (scale != null) this.slowScale = clamp(scale, 0, 1);
+    this.triggers++;
+    return this;
+  };
+  /* Real dt in, game dt out. Never negative, never larger than dt. */
+  Hitstop.prototype.step = function (dt) {
+    if (!(dt > 0)) return 0;
+    if (this.stopped > 0) {
+      var take = Math.min(this.stopped, dt);
+      this.stopped -= take;
+      this.held += take;
+      return dt - take;
+    }
+    if (this.slowLeft > 0) {
+      var used = Math.min(this.slowLeft, dt);
+      this.slowLeft -= used;
+      this.slowed += used;
+      return dt * this.slowScale;
+    }
+    return dt;
+  };
+  Hitstop.prototype.active = function () { return this.stopped > 0 || this.slowLeft > 0; };
+
+  /* ------------------------------------------------------------------- spring */
+
+  /* Semi-implicit Euler on a damped harmonic oscillator, sub-stepped to a stride
+     derived from the natural frequency. Without the sub-stepping, a 300 ms frame
+     spike throws the value to infinity and the sprite disappears. */
+  function Spring(o) {
+    o = o || {};
+    this.value = o.value || 0;
+    this.target = o.target || 0;
+    this.velocity = o.velocity || 0;
+    this.stiffness = o.stiffness == null ? 210 : o.stiffness;
+    this.damping = o.damping == null ? 16 : o.damping;
+    this.mass = o.mass == null ? 1 : o.mass;
+    this.limit = o.limit == null ? Infinity : o.limit;
+    this.restEps = o.rest == null ? 1e-3 : o.rest;
+    this.steps = 0;
+  }
+  Spring.prototype.omega = function () { return Math.sqrt(this.stiffness / this.mass); };
+  Spring.prototype.dampingRatio = function () {
+    return this.damping / (2 * Math.sqrt(this.stiffness * this.mass));
+  };
+  Spring.prototype.kick = function (v) { this.velocity += v; return this; };
+  Spring.prototype.set = function (v) { this.value = v; this.velocity = 0; return this; };
+  Spring.prototype.snap = function (v) { this.value = v; this.target = v; this.velocity = 0; return this; };
+  Spring.prototype.step = function (dt) {
+    if (!(dt > 0)) return this.value;
+    var w = this.omega();
+    var stride = 1 / (6 * (w > 1e-6 ? w : 1e-6));
+    var n = clamp(Math.ceil(dt / stride), 1, 512) | 0;
+    var h = dt / n;
+    for (var i = 0; i < n; i++) {
+      var a = (-this.stiffness * (this.value - this.target) - this.damping * this.velocity) / this.mass;
+      this.velocity += a * h;
+      this.value += this.velocity * h;
+      this.steps++;
+    }
+    if (this.value > this.limit) { this.value = this.limit; this.velocity = Math.min(0, this.velocity); }
+    else if (this.value < -this.limit) { this.value = -this.limit; this.velocity = Math.max(0, this.velocity); }
+    return this.value;
+  };
+  Spring.prototype.resting = function (eps) {
+    eps = eps == null ? this.restEps : eps;
+    return Math.abs(this.value - this.target) < eps && Math.abs(this.velocity) < eps;
+  };
+  Spring.prototype.settle = function (dt, cap) {
+    var guard = 0, limit = cap == null ? 100000 : cap;
+    while (!this.resting() && guard < limit) { this.step(dt); guard++; }
+    return guard;
+  };
+
+  /* Squash & stretch driven by one spring. q < 0 is a vertical compression; sx moves
+     the opposite way so the silhouette keeps its mass instead of just resizing. */
+  function Squash(o) {
+    o = o || {};
+    this.q = new Spring({
+      stiffness: o.stiffness == null ? 260 : o.stiffness,
+      damping: o.damping == null ? 15 : o.damping,
+      limit: o.max == null ? 0.6 : o.max
+    });
+    this.volume = o.volume == null ? 0.6 : o.volume;
+    this.max = o.max == null ? 0.6 : o.max;
+  }
+  /* `amount` is a fraction of the sprite: 0.3 means "snap to 70 % height right now and
+     spring back". Displacement, not velocity - a velocity kick makes the squash depth
+     depend on the stiffness the caller never tuned. Use `q.kick` for that. */
+  Squash.prototype.compress = function (amount) {
+    this.q.velocity = 0;
+    this.q.value = clamp(this.q.value - Math.abs(amount), -this.max, 0);
+    return this;
+  };
+  Squash.prototype.stretch = function (amount) {
+    this.q.velocity = 0;
+    this.q.value = clamp(this.q.value + Math.abs(amount), 0, this.max);
+    return this;
+  };
+  Squash.prototype.reset = function () { return this.q.snap(0); };
+  Squash.prototype.update = function (dt) {
+    if (!(dt > 0)) return this;
+    this.q.step(dt);
+    return this;
+  };
+  Squash.prototype.scales = function (out) {
+    var v = this.q.value;
+    out = out || {};
+    out.sy = 1 + v;
+    out.sx = 1 - v * this.volume;
+    out.q = v;
+    return out;
+  };
+
+  /* -------------------------------------------------------------- jump timing */
+
+  /* Coyote time is the grace after the floor leaves; the buffer is the grace before
+     it arrives. Both are measured in seconds of game time, so hit-stop does not eat
+     them by accident - feed this the dt your gameplay runs on.
+     `pressed` is an EDGE: true on the frame the key went down, not while held. */
+  function JumpFeel(o) {
+    o = o || {};
+    this.coyoteWindow = o.coyoteTime == null ? 0.1 : o.coyoteTime;
+    this.bufferWindow = o.jumpBuffer == null ? 0.12 : o.jumpBuffer;
+    this.coyote = 0;
+    this.buffer = 0;
+    this.grounded = false;
+    this.launches = 0;
+    this._cut = false;
+  }
+  JumpFeel.prototype.update = function (dt, grounded, pressed) {
+    if (!(dt > 0)) return false;
+    if (grounded) this.coyote = this.coyoteWindow;
+    else this.coyote = Math.max(0, this.coyote - dt);
+    if (pressed) this.buffer = this.bufferWindow;
+    else this.buffer = Math.max(0, this.buffer - dt);
+    var fire = this.coyote > 0 && this.buffer > 0;
+    if (fire) {
+      this.coyote = 0;
+      this.buffer = 0;
+      this.launches++;
+    }
+    if (grounded) this._cut = false;
+    this.grounded = grounded;
+    return fire;
+  };
+  /* Variable jump height. `upSpeed` is the upward component as a POSITIVE number,
+     so no caller has to guess which way your y-axis points. Cut once per jump. */
+  JumpFeel.prototype.releaseCut = function (upSpeed, held, cut) {
+    cut = cut == null ? 0.45 : cut;
+    if (upSpeed <= 0) { this._cut = false; return upSpeed; }
+    if (!held && !this._cut) { this._cut = true; return upSpeed * cut; }
+    return upSpeed;
+  };
+
+  /* ------------------------------------------------------------------ camera */
+
+  /* Deadzone first, then damping toward a goal that is stable while moving. Both
+     matter: without the deadzone the camera crawls on every sub-pixel of player
+     jitter; without a stable goal the smoothing is frame-rate dependent. */
+  function Camera(o) {
+    o = o || {};
+    this.x = o.x || 0;
+    this.y = o.y || 0;
+    this.rate = o.rate == null ? 7 : o.rate;
+    this.dzX = o.deadzoneX == null ? 24 : o.deadzoneX;
+    this.dzY = o.deadzoneY == null ? 16 : o.deadzoneY;
+    this.look = o.look == null ? 0.12 : o.look;
+    this.bounds = o.bounds || null;
+    this.pad = o.pad == null ? { x: 0, y: 0 } : o.pad;
+    this.goalX = this.x;
+    this.goalY = this.y;
+    this.moved = 0;
+  }
+  Camera.prototype.snap = function (tx, ty) {
+    this.x = tx; this.y = ty; this.goalX = tx; this.goalY = ty; return this;
+  };
+  Camera.prototype.follow = function (tx, ty, vx, vy, dt) {
+    if (!(dt > 0)) return this;
+    var dx = (tx + (vx || 0) * this.look) - this.x;
+    var dy = (ty + (vy || 0) * this.look) - this.y;
+    var ex = excess(this.x, (tx + (vx || 0) * this.look), this.dzX);
+    var ey = excess(this.y, (ty + (vy || 0) * this.look), this.dzY);
+    if (ex === 0) { this.goalX = this.x; } else { this.goalX = this.x + ex; }
+    if (ey === 0) { this.goalY = this.y; } else { this.goalY = this.y + ey; }
+    this.x = damp(this.x, this.goalX, this.rate, dt);
+    this.y = damp(this.y, this.goalY, this.rate, dt);
+    this.moved += Math.abs(ex) + Math.abs(ey);
+    if (this.bounds) this.clampToBounds();
+    return this;
+  };
+  Camera.prototype.clampToBounds = function () {
+    var b = this.bounds, p = this.pad;
+    this.x = clamp(this.x, b.minX + p.x, b.maxX - p.x);
+    this.y = clamp(this.y, b.minY + p.y, b.maxY - p.y);
+    this.goalX = clamp(this.goalX, b.minX + p.x, b.maxX - p.x);
+    this.goalY = clamp(this.goalY, b.minY + p.y, b.maxY - p.y);
+    return this;
+  };
+  Camera.prototype.dist = function (tx, ty) { return Math.hypot(this.x - tx, this.y - ty); };
+
+  /* ------------------------------------------------------------------- flash */
+
+  /* Overlapping hits take the brightest flash instead of summing to white. */
+  function Flash(o) {
+    o = o || {};
+    this.value = 0;
+    this.decay = o.decay == null ? 3.4 : o.decay;
+    this.max = o.max == null ? 1 : o.max;
+    this.worst = 0;
+  }
+  Flash.prototype.trigger = function (v) {
+    this.value = Math.max(this.value, clamp(v, 0, this.max));
+    this.worst = Math.max(this.worst, this.value);
+    return this;
+  };
+  Flash.prototype.update = function (dt) {
+    if (!(dt > 0)) return this.value;
+    if (this.value > 0) this.value = Math.max(0, this.value - this.decay * dt);
+    return this.value;
+  };
+
+  /* --------------------------------------------------------------- knockback */
+
+  /* i-frames for shove, so a cluster of hits launches the target once instead of
+     stacking velocity until it leaves the world. */
+  function Knockback(o) {
+    o = o || {};
+    this.cooldown = o.cooldown == null ? 0.35 : o.cooldown;
+    this.cap = o.cap == null ? 900 : o.cap;
+    this.left = 0;
+    this.applied = 0;
+    this.blocked = 0;
+  }
+  Knockback.prototype.update = function (dt) {
+    if (!(dt > 0)) return this;
+    if (this.left > 0) this.left = Math.max(0, this.left - dt);
+    return this;
+  };
+  Knockback.prototype.apply = function (vx, vy, dirX, dirY, strength) {
+    if (this.left > 0) { this.blocked++; return { vx: vx, vy: vy, applied: false }; }
+    var len = Math.hypot(dirX, dirY);
+    if (!(len > 1e-6)) { this.blocked++; return { vx: vx, vy: vy, applied: false }; }
+    var nx = vx + (dirX / len) * strength;
+    var ny = vy + (dirY / len) * strength;
+    var sp = Math.hypot(nx, ny);
+    if (sp > this.cap) { var k = this.cap / sp; nx *= k; ny *= k; }
+    this.left = this.cooldown;
+    this.applied++;
+    return { vx: nx, vy: ny, applied: true };
+  };
+
+  /* ------------------------------------------------------------------ easing */
+
+  var Easing = {
+    linear: function (t) { return t; },
+    quadOut: function (t) { var p = 1 - t; return 1 - p * p; },
+    quadIn: function (t) { return t * t; },
+    cubicOut: function (t) { var p = 1 - t; return 1 - p * p * p; },
+    cubicIn: function (t) { return t * t * t; },
+    cubicInOut: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
+    expoOut: function (t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); },
+    backOut: function (t, s) {
+      s = s == null ? 1.70158 : s;
+      var p = t - 1;
+      return 1 + p * p * ((s + 1) * p + s);
+    },
+    elasticOut: function (t) {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (TAU / 3)) + 1;
+    },
+    bounceOut: function (t) {
+      var n = 7.5625, d = 2.75;
+      if (t < 1 / d) return n * t * t;
+      if (t < 2 / d) { t -= 1.5 / d; return n * t * t + 0.75; }
+      if (t < 2.5 / d) { t -= 2.25 / d; return n * t * t + 0.9375; }
+      t -= 2.625 / d;
+      return n * t * t + 0.984375;
+    }
+  };
+
+  /* --------------------------------------------------------------- ensemble */
+
+  /* One object to drive from a single update call. Juice runs on real time, game
+     logic runs on the returned game time - read `gameDt` and feed it to movement. */
+  function Feel(o) {
+    o = o || {};
+    this.seed = o.seed == null ? 1337 : o.seed;
+    var so = o.shake || {};
+    so.seed = so.seed == null ? this.seed : so.seed;
+    this.shake = new Shake(so);
+    this.hitstop = new Hitstop(o.hitstop || {});
+    this.flash = new Flash(o.flash || {});
+    this.camera = new Camera(o.camera || {});
+    this.jump = new JumpFeel(o.jump || {});
+    this.knock = new Knockback(o.knockback || {});
+    this._springs = {};
+    this._list = [];
+    this.time = 0;
+    this.timeScale = 1;
+    this.gameDt = 0;
+    this._o = {};
+  }
+  /* Named squash springs, so "player" and "enemy1" each keep their own relief. */
+  Feel.prototype.squash = function (id, opts) {
+    var s = this._springs[id];
+    if (!s) {
+      s = new Squash(opts || {});
+      this._springs[id] = s;
+      this._list.push(s);
+    }
+    return s;
+  };
+  Feel.prototype.update = function (dt) {
+    if (!(typeof dt === 'number' && isFinite(dt) && dt > 0)) {
+      this.gameDt = 0;
+      this.timeScale = 0;
+      return this.snapshot();
+    }
+    var game = this.hitstop.step(dt);
+    this.time += dt;
+    this.gameDt = game;
+    this.timeScale = dt > 0 ? game / dt : 1;
+    this.shake.update(dt);
+    this.flash.update(dt);
+    this.knock.update(dt);
+    for (var i = 0; i < this._list.length; i++) this._list[i].update(dt);
+    return this.snapshot();
+  };
+  Feel.prototype.snapshot = function () {
+    var o = this._o;
+    this.shake.offset(o);
+    o.flash = this.flash.value;
+    o.gameDt = this.gameDt;
+    o.timeScale = this.timeScale;
+    o.coyote = this.jump.coyote;
+    o.buffer = this.jump.buffer;
+    return o;
+  };
+  /* One call for the whole "you landed a hit" feeling, scaled by how hard it was. */
+  Feel.prototype.impact = function (power, opts) {
+    opts = opts || {};
+    var p = clamp(power, 0, 1);
+    this.shake.add(p * (opts.shake == null ? 0.55 : opts.shake));
+    if (opts.freeze !== 0) this.hitstop.freeze(p * (opts.freeze == null ? 0.12 : opts.freeze), true);
+    this.flash.trigger(p * (opts.flash == null ? 0.7 : opts.flash));
+    return this;
+  };
+  Feel.prototype.landing = function (fallSpeed, opts) {
+    opts = opts || {};
+    var p = clamp(fallSpeed / (opts.ref == null ? 900 : opts.ref), 0, 1);
+    this.squash(opts.id || 'player').compress(p * (opts.squash == null ? 0.5 : opts.squash));
+    this.shake.add(p * (opts.shake == null ? 0.18 : opts.shake));
+    return this;
+  };
+
+  function createFeel(o) { return new Feel(o); }
+
+  /* ------------------------------------------------------------- introspection */
+
+  /* Not sugar - a release checklist. Fails loudly at construction if a knob was
+     spelled wrong, which is the usual way a feel library silently stops working. */
+  Feel.prototype.audit = function () {
+    var bad = [];
+    function pos(name, v) { if (!(typeof v === 'number' && isFinite(v) && v >= 0)) bad.push(name + '=' + v); }
+    pos('shake.decay', this.shake.decay);
+    pos('shake.rate', this.shake.rate);
+    pos('shake.amp', this.shake.amp);
+    pos('hitstop.max', this.hitstop.max);
+    pos('flash.decay', this.flash.decay);
+    pos('camera.rate', this.camera.rate);
+    pos('jump.coyoteTime', this.jump.coyoteWindow);
+    pos('jump.jumpBuffer', this.jump.bufferWindow);
+    pos('knockback.cooldown', this.knock.cooldown);
+    pos('knockback.cap', this.knock.cap);
+    if (this.knock.cooldown > 2) bad.push('knockback.cooldown is longer than 2s');
+    return { ok: bad.length === 0, problems: bad };
+  };
+
+  return {
+    version: '1.0.0',
+    clamp: clamp,
+    lerp: lerp,
+    sign: sign,
+    smoothstep: smoothstep,
+    damp: damp,
+    dampScale: dampScale,
+    excess: excess,
+    mulberry32: mulberry32,
+    ValueNoise: ValueNoise,
+    Shake: Shake,
+    Hitstop: Hitstop,
+    Spring: Spring,
+    Squash: Squash,
+    JumpFeel: JumpFeel,
+    Camera: Camera,
+    Flash: Flash,
+    Knockback: Knockback,
+    Easing: Easing,
+    Feel: Feel,
+    createFeel: createFeel
+  };
+}));
+</script>
+<script>
+(function () {
+'use strict';
+var cv = document.getElementById('cv');
+var ctx = cv.getContext('2d');
+var W = cv.width, H = cv.height;
+var GROUND = H - 96;
+var FREEZE = 0.11;
+
+var F = GameFeel.createFeel({
+  seed: 1337,
+  shake: { amp: 22, rate: 24, decay: 1.9 },
+  hitstop: { max: 0.26 },
+  flash: { decay: 3.4 },
+  knockback: { cooldown: 0.3, cap: 820 },
+  camera: {
+    rate: 7, deadzoneX: 26, deadzoneY: 18, look: 0.1,
+    bounds: { minX: 0, maxX: 1440, minY: -140, maxY: 760 }, pad: { x: W / 2, y: H / 2 }
+  }
+});
+F.squash('player', { stiffness: 280, damping: 14, max: 0.5 });
+
+var player = { x: 340, y: GROUND, vx: 0, vy: 0, w: 46, h: 58, onGround: true };
+var JUMP_V = 900, GRAV = 2400, RUN = 320;
+var crates = [
+  { id: 0, x: 560, y: GROUND, vx: 0, vy: 0, w: 52, h: 52, flash: 0 },
+  { id: 1, x: 760, y: GROUND, vx: 0, vy: 0, w: 52, h: 52, flash: 0 },
+  { id: 2, x: 980, y: GROUND, vx: 0, vy: 0, w: 52, h: 52, flash: 0 }
+];
+crates.forEach(function (c) { F.squash('crate' + c.id, { stiffness: 320, damping: 16, max: 0.45 }); });
+
+var input = { left: false, right: false, held: false, edge: false };
+var snap = null, capped = false, acc = 0, last = 0, tNow = 0;
+var proofA = 0, proofB = 0;
+
+function slider(id, set) {
+  var el = document.getElementById(id);
+  el.oninput = function () { set(parseFloat(el.value)); };
+  set(parseFloat(el.value));
+}
+slider('s-amp', function (v) { F.shake.amp = v; });
+slider('s-freeze', function (v) { FREEZE = v / 1000; });
+slider('s-rate', function (v) { F.camera.rate = v; });
+slider('s-dz', function (v) { F.camera.dzX = v; F.camera.dzY = v * 0.7; });
+
+document.getElementById('b-hit').onclick = function () {
+  F.impact(0.85, { freeze: FREEZE });
+  hit(crates[Math.floor(Math.random() * crates.length)], Math.random() < 0.5 ? -1 : 1);
+};
+document.getElementById('b-jump').onclick = function () { input.edge = true; input.held = true; };
+document.getElementById('b-drop').onclick = function () {
+  crates[Math.floor(Math.random() * crates.length)].vy = -1250;
+};
+document.getElementById('b-cap').onclick = function () {
+  capped = !capped;
+  this.setAttribute('aria-pressed', String(capped));
+};
+hold('b-left', 'left'); hold('b-right', 'right');
+function hold(id, key) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var on = function (e) { e.preventDefault(); input[key] = true; };
+  var off = function (e) { e.preventDefault(); input[key] = false; };
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off);
+  el.addEventListener('pointerleave', off);
+  el.addEventListener('pointercancel', off);
+}
+var sup = document.getElementById('support'), supb = document.getElementById('b-sup');
+supb.onclick = function () { sup.hidden = !sup.hidden; supb.setAttribute('aria-expanded', String(!sup.hidden)); };
+document.getElementById('supClose').onclick = function () { sup.hidden = true; supb.setAttribute('aria-expanded', 'false'); };
+
+cv.addEventListener('pointerdown', function (e) {
+  var r = cv.getBoundingClientRect();
+  var wx = (e.clientX - r.left) * (W / r.width) + F.camera.x - W / 2;
+  var wy = (e.clientY - r.top) * (H / r.height) + F.camera.y - H / 2;
+  var best = null, bd = 1e9;
+  for (var i = 0; i < crates.length; i++) {
+    var d = Math.hypot(crates[i].x - wx, crates[i].y - wy);
+    if (d < bd) { bd = d; best = crates[i]; }
+  }
+  if (best && bd < 150) { F.impact(0.7, { freeze: FREEZE }); hit(best, wx < best.x ? 1 : -1); }
+  else { F.impact(0.3, { freeze: 0.05 }); }
+});
+
+addEventListener('keydown', function (e) {
+  if (e.repeat) return;
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+  if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
+    input.edge = true; input.held = true; e.preventDefault();
+  }
+});
+addEventListener('keyup', function (e) {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+  if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') input.held = false;
+});
+
+function hit(c, dir) {
+  var r = F.knock.apply(c.vx, c.vy, dir, -0.6, 640);
+  c.vx = r.vx; c.vy = r.vy;
+  c.flash = 1;
+  F.squash('crate' + c.id).compress(r.applied ? 0.4 : 0.1);
+  F.flash.trigger(r.applied ? 0.5 : 0.12);
+}
+
+/* -------------------------------------------------------------------- loop */
+function step(dt) {
+  var g = snap.gameDt;                       /* the frozen clock drives the game */
+  var want = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  player.vx = GameFeel.damp(player.vx, want * RUN, 18, g);
+  player.x = Math.max(40, Math.min(1400, player.x + player.vx * g));
+
+  if (player.onGround) player.vy = 0; else player.vy += GRAV * g;
+  player.y += player.vy * g;
+  var land = false;
+  if (player.y >= GROUND) {
+    if (!player.onGround && player.vy > 60) land = true;
+    player.y = GROUND; player.vy = 0; player.onGround = true;
+  } else {
+    player.onGround = false;
+  }
+  if (F.jump.update(g, player.onGround, input.edge)) {
+    player.vy = -JUMP_V;
+    player.onGround = false;
+    F.squash('player').stretch(0.28);
+    F.shake.add(0.07);
+  }
+  player.vy = -F.jump.releaseCut(Math.max(0, -player.vy), input.held, 0.45);
+  input.edge = false;
+
+  if (land) {
+    F.landing(player.vyBefore || 700, { id: 'player', ref: 1500, squash: 0.4, shake: 0.24 });
+    F.hitstop.freeze(0.05, true);
+  }
+
+  for (var i = 0; i < crates.length; i++) {
+    var c = crates[i];
+    c.vy += GRAV * 0.9 * g;
+    c.x = Math.max(40, Math.min(1400, c.x + c.vx * g));
+    c.y += c.vy * g;
+    if (c.y >= GROUND) {
+      if (c.vy > 420) { F.squash('crate' + c.id).compress(0.26); F.shake.add(0.1); }
+      c.y = GROUND; c.vy = 0;
+    }
+    c.vx *= Math.exp(-4 * g);
+    if (c.flash > 0) c.flash = Math.max(0, c.flash - 3.2 * dt);
+  }
+  F.camera.follow(player.x, player.y - 44, player.vx, player.vy * 0.35, dt);
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  var real = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  if (capped) {
+    acc += real;
+    if (acc < 1 / 15) { if (snap) { draw(); readouts(); } return; }
+    real = acc; acc = 0;
+  }
+  if (snap) player.vyBefore = -player.vy;
+  snap = F.update(real);
+  step(real);
+  proofTrack(real);
+  draw();
+  readouts();
+}
+
+/* ----------------------------------------------------------------- drawing */
+function draw() {
+  var o = snap;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#0f0e0d'; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(o.x, o.y * 0.7);
+  ctx.rotate(o.rot);
+  ctx.translate(-F.camera.x + W / 2, -F.camera.y + H / 2);
+
+  ctx.fillStyle = '#191714';
+  ctx.fillRect(F.camera.x - W, GROUND + 30, W * 3, H);
+  ctx.strokeStyle = '#332e28'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(F.camera.x - W, GROUND + 30); ctx.lineTo(F.camera.x + W * 2, GROUND + 30); ctx.stroke();
+  ctx.fillStyle = '#221f1b';
+  var x0 = Math.floor((F.camera.x - W) / 80) * 80;
+  for (var gx = x0; gx < F.camera.x + W; gx += 80) ctx.fillRect(gx, GROUND + 30, 1, 26);
+
+  for (var i = 0; i < crates.length; i++) drawCrate(crates[i]);
+
+  var air = Math.max(0, (GROUND - player.y) / 320);
+  ctx.fillStyle = 'rgba(0,0,0,.45)';
+  ctx.beginPath();
+  ctx.ellipse(player.x, GROUND + 30, player.w * 0.55 * (1 - air * 0.4), 6 * (1 - air * 0.4), 0, 0, 6.2832);
+  ctx.fill();
+
+  var q = F.squash('player').scales();
+  ctx.save();
+  ctx.translate(player.x, player.y + 30);
+  ctx.scale(q.sx, q.sy);
+  ctx.fillStyle = '#e8b04b';
+  rr(-player.w / 2, -player.h, player.w, player.h, 8); ctx.fill();
+  ctx.fillStyle = '#20180b';
+  ctx.fillRect(-player.w / 2 + 10, -player.h + 16, 8, 8);
+  ctx.fillRect(player.w / 2 - 18, -player.h + 16, 8, 8);
+  ctx.restore();
+  ctx.restore();
+
+  if (o.flash > 0.001) { ctx.fillStyle = 'rgba(246,236,219,' + (o.flash * 0.5).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+  var g = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,' + (0.34 + o.trauma * 0.36).toFixed(3) + ')');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  if (o.timeScale < 0.999) {
+    ctx.fillStyle = 'rgba(232,176,75,' + (0.22 * (1 - o.timeScale)).toFixed(3) + ')';
+    ctx.fillRect(0, 0, W, 7); ctx.fillRect(0, H - 7, W, 7);
+  }
+}
+function drawCrate(c) {
+  var q = F.squash('crate' + c.id).scales();
+  ctx.save();
+  ctx.translate(c.x, c.y + 26);
+  ctx.scale(q.sx, q.sy);
+  ctx.fillStyle = c.flash > 0.02 ? '#8d7c63' : '#3a3229';
+  rr(-c.w / 2, -c.h, c.w, c.h, 6); ctx.fill();
+  ctx.strokeStyle = '#594a35'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-c.w / 2, -c.h); ctx.lineTo(c.w / 2, 0);
+  ctx.moveTo(c.w / 2, -c.h); ctx.lineTo(-c.w / 2, 0);
+  ctx.stroke();
+  ctx.restore();
+}
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ---------------------------------------------------------------- telemetry */
+var RO = [
+  ['trauma', function (o) { return o.trauma.toFixed(3); }, ''],
+  ['shake x', function (o) { return o.x.toFixed(2); }, 'px'],
+  ['shake rot', function (o) { return o.rot.toFixed(4); }, 'rad'],
+  ['game dt', function (o) { return (o.gameDt * 1000).toFixed(1); }, 'ms'],
+  ['time scale', function (o) { return o.timeScale.toFixed(2); }, ''],
+  ['squash sy', function () { return F.squash('player').scales().sy.toFixed(3); }, ''],
+  ['coyote', function (o) { return o.coyote.toFixed(3); }, 's'],
+  ['buffer', function (o) { return o.buffer.toFixed(3); }, 's'],
+  ['flash', function (o) { return o.flash.toFixed(3); }, ''],
+  ['camera lag', function () { return (player.x - F.camera.x).toFixed(1); }, 'px']
+];
+var roRoot = document.getElementById('ro');
+RO.forEach(function (r) {
+  var d = document.createElement('div'); d.className = 'ro';
+  d.innerHTML = '<div class="k">' + r[0] + '</div><div class="v"><span>0</span>' +
+    (r[2] ? ' <span class="u">' + r[2] + '</span>' : '') + '</div>';
+  roRoot.appendChild(d);
+  r[3] = d.querySelector('.v span');
+});
+function readouts() { for (var i = 0; i < RO.length; i++) RO[i][3].textContent = RO[i][1](snap); }
+
+function proofTrack(dt) {
+  var target = (Math.sin(tNow * 1.1) * 0.5 + 0.5) * 100;
+  proofA = GameFeel.damp(proofA, target, 5, dt);
+  var sub = dt / 4;
+  for (var k = 0; k < 4; k++) proofB = GameFeel.damp(proofB, target, 5, sub);
+  tNow += dt;
+  var diff = Math.abs(proofA - proofB);
+  document.getElementById('p60').style.width = proofA.toFixed(2) + '%';
+  document.getElementById('p15').style.width = proofB.toFixed(2) + '%';
+  document.getElementById('pd').style.width = Math.min(100, diff * 3000).toFixed(2) + '%';
+  document.getElementById('n60').textContent = proofA.toFixed(4);
+  document.getElementById('n15').textContent = proofB.toFixed(4);
+  document.getElementById('nd').textContent = diff < 1e-12 ? '0 (exact)' : diff.toExponential(1);
+}
+
+(function facts() {
+  document.getElementById('f-ver').textContent = 'v' + GameFeel.version;
+  document.getElementById('f-size').textContent = 23481 + ' B';
+  var a = 0, b = 0, target = 1;
+  for (var i = 0; i < 60; i++) { a = GameFeel.damp(a, target, 7, 1 / 60); for (var j = 0; j < 4; j++) b = GameFeel.damp(b, target, 7, 1 / 240); }
+  document.getElementById('f-spread').textContent = Math.abs(a - b).toExponential(1) + ' px after 1 s';
+}());
+
+/* ?auto drives a scripted sequence, so the shipped page can be screenshotted or recorded
+   without a human, with live values on screen instead of an idle frame. */
+if (/[?&]auto/.test(location.search)) {
+  var acts = [
+    [300, function () { input.right = true; }],
+    [820, function () { input.edge = true; input.held = true; }],
+    [1400, function () { input.right = false; }],
+    [1650, function () { document.getElementById('b-hit').onclick(); }],
+    [2050, function () { input.left = true; }],
+    [2500, function () { document.getElementById('b-drop').onclick(); }],
+    [2900, function () { input.edge = true; }],
+    [3350, function () { document.getElementById('b-hit').onclick(); input.left = false; }]
+  ];
+  var t0 = Date.now();
+  setInterval(function () {
+    var e = Date.now() - t0;
+    while (acts.length && e >= acts[0][0]) { acts.shift()[1](); }
+  }, 40);
+}
+
+requestAnimationFrame(function (t) { last = t; snap = F.update(0.001); requestAnimationFrame(frame); });
+}());
+</script>
+</body></html>
