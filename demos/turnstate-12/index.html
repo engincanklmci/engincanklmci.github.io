@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TURNSTATE 12 — offline demo</title>
+<style>
+:root{
+  --ink:#141312;--panel:#1b1a18;--cream:#f4ecdd;--dim:#c4bbaa;--amber:#e8b04b;
+  --sage:#7fb069;--red:#dd6a5a;--line:#2d2a26;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;color:var(--cream);background:
+  radial-gradient(120% 80% at 12% -10%,#26211b 0%,rgba(38,33,27,0) 55%),
+  radial-gradient(100% 70% at 100% 0%,#1f241d 0%,rgba(31,36,29,0) 50%),var(--ink);
+  font:15px/1.6 -apple-system,"Avenir Next","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 18px 70px}
+.kicker{margin:0 0 6px;color:var(--amber);font-size:11px;letter-spacing:.3em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(26px,5vw,38px);letter-spacing:.05em;text-transform:uppercase;line-height:1.08}
+h2{margin:0 0 4px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+h3{margin:22px 0 10px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.sub{margin:12px 0 0;color:var(--dim);max-width:74ch}
+.facts{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 0;padding:0;list-style:none}
+.facts li{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--dim);background:#191714}
+.facts b{color:var(--cream);font-variant-numeric:tabular-nums}
+.bar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:9px;align-items:center;
+  background:rgba(20,19,18,.94);backdrop-filter:blur(9px);border-bottom:1px solid var(--line);padding:12px 0;margin:20px 0 16px}
+button{font:inherit;font-size:13.5px;cursor:pointer;border-radius:9px;border:1px solid #3b362f;background:#221f1b;color:var(--cream);padding:7px 12px}
+button:hover{border-color:var(--amber)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.big{background:var(--amber);color:#20180b;border-color:var(--amber);font-weight:650}
+button.ghost{background:transparent}
+button[aria-pressed="true"]{outline:2px solid var(--amber);outline-offset:1px}
+input[type=number]{width:98px;font:inherit;font-family:var(--mono);background:#191714;color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+label{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:15px 16px;min-width:0}
+.card .cap{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.card .cap .nm{font-size:17px;font-weight:680}
+.badge{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--sage);border:1px solid #33402f;border-radius:6px;padding:2px 7px}
+.badge.machine{color:var(--amber);border-color:#463a22}
+.line{margin:0 0 10px}
+.speaker{color:var(--amber);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:3px}
+.say{font-size:16.5px;line-height:1.55}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.choices button{min-width:0;max-width:100%;text-align:left}
+.choices button.locked{border-style:dashed}
+.hint{display:block;color:#8d857a;font-size:11.5px;margin-top:2px}
+.state{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
+.chip{border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-family:var(--mono);font-size:12.5px;background:#191714}
+.chip.now{border-color:var(--amber);color:var(--amber)}
+.chip.term{border-color:#3a3348;color:#a99ec2}
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0;font-family:var(--mono);font-size:11.5px;color:#8d857a}
+.strip i{font-style:normal;border-left:2px solid #3b362f;padding:0 5px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid #26231f;white-space:nowrap}
+th{color:#8d857a;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+td.n,th.n{text-align:right;font-family:var(--mono)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#191714;padding:2px 10px 8px}
+.digs{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.digs li{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:#191714;font-size:12.5px}
+.digs code{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.ok{color:var(--sage)}.no{color:var(--red)}
+.vars{font-family:var(--mono);font-size:12px;color:var(--dim);margin:0;padding:0;list-style:none;display:grid;gap:3px;word-break:break-word}
+.note{margin:10px 0 0;font-size:12px;color:#8b8378}
+.err{border:1px solid #4a2a26;background:#241916;border-radius:10px;padding:9px 11px;color:#eab8ae;font-size:13px;margin:10px 0 0}
+.pay{border:1px solid #45381f;border-radius:14px;background:linear-gradient(180deg,#241d12,#1b1a18);padding:16px 18px;margin-top:26px}
+.pay .prow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.pay a.big{background:var(--amber);color:#20180b;text-decoration:none;padding:9px 14px;border-radius:9px;font-weight:650;font-size:13.5px}
+footer{margin-top:32px;border-top:1px solid var(--line);padding-top:16px;color:#9a9184;font-size:13px}
+code{background:#221f1b;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-family:var(--mono);font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4a4239;margin-right:6px}
+.dot.on{background:var(--sage)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">Upstate Interactive · single-file runtime · offline demo</p>
+  <h1>Turnstate 12</h1>
+  <p class="sub" id="sub"></p>
+  <ul class="facts" id="facts"></ul>
+
+  <div class="bar">
+    <button id="lang" aria-pressed="false">TR</button>
+    <button id="modeDialogue" class="ghost"></button>
+    <button id="modeMachine" class="ghost"></button>
+    <label>seed <input type="number" id="seed" value="7" min="0" max="999999" step="1"></label>
+    <button id="reset" class="big"></button>
+    <span style="margin-left:auto" class="chip" id="traceChip"></span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="cap"><span class="nm" id="gTitle"></span><span class="badge" id="gKind"></span>
+        <span class="chip" id="gId"></span></div>
+      <div id="picker" class="choices" style="margin:0 0 14px"></div>
+      <div id="player"></div>
+    </div>
+    <div class="card">
+      <div class="cap"><span class="nm" id="inspTitle"></span></div>
+      <div class="state" id="stateStrip"></div>
+      <h3 id="varsH"></h3>
+      <ul class="vars" id="vars"></ul>
+      <h3 id="jourH"></h3>
+      <div class="strip" id="journal"></div>
+      <h3 id="benchH"></h3>
+      <ul class="digs" id="bench"></ul>
+      <p class="note" id="benchNote"></p>
+      <div id="thrown"></div>
+    </div>
+  </div>
+
+  <h3 id="specH"></h3>
+  <div class="scroll"><table id="specTable"></table></div>
+  <p class="note" id="specNote"></p>
+
+  <h3 id="rejH"></h3>
+  <div class="scroll"><table id="rejTable"></table></div>
+  <p class="note" id="rejNote"></p>
+
+  <h3 id="rngH"></h3>
+  <div class="scroll"><table id="rngTable"></table></div>
+  <p class="note" id="rngNote"></p>
+
+  <div class="pay" id="pay"></div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>/*!
+ * TurnState — a dialogue & state-machine runtime in one file.
+ *
+ *   UMD:  const T = require('turnstate.js')      browser: <script src="turnstate.js">  → window.TurnState
+ *
+ * What is in here
+ *   validate()   JSON contract checks, typed error codes with a path
+ *   analyze()    static graph metrics: reachability, cycles, branching, locale coverage
+ *   evaluate()   condition AST, no eval() and no Function() anywhere
+ *   applyEffects() typed variable writes (value/add/sub/mul/push/remove/toggle/min/max/random)
+ *   resolveText()  locale fallback + rotating variants
+ *   interpolate()  {var} templating with HTML escaping and a missing-key policy
+ *   rng()        mulberry32: seeded, serialisable, reproducible in other languages
+ *   canonical()  sorted-key JSON: byte-stable save files and digests
+ *   digest()     FNV-1a over UTF-8, 16 hex chars — run traces and save comparison
+ *   createMachine() / createDialogue()  the two runtimes over one graph compiler
+ *   save/restore/replay                 resume and re-run a conversation deterministically
+ *   toDot()      Graphviz export of either graph kind
+ *   extend()     patch a shipped graph without editing it
+ *
+ * Guarantees the test suite asserts (see TEST-REPORT.txt in the download):
+ *   1. no eval, no Function, no DOM, no timers, no network — pure data in, data out
+ *   2. a run is a pure function of (graph, seed, decisions): replay() reproduces trace()
+ *   3. save() is byte-stable: the same state written twice gives the same bytes
+ *   4. loops cost steps: every budget breach throws a TurnStateError instead of hanging
+ *   5. validate() reports unknown keys rather than ignoring them
+ *   6. hooks: a non-terminal node fires enter, a terminal one fires end — never both
+ *   7. an ask node with no text speaks its prompt, so a renderer has one line source
+ *   8. var/visited/list are condition anchors: a comparator may sit beside them
+ *   9. locale() relabels the line already on screen: the run does not move and no variant is re-drawn
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TurnState = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var VERSION = '1.2.0';
+  var FORMAT = 'turnstate/1';
+
+  // ------------------------------------------------------------------ vocabulary
+  var NODE_KINDS = ['say', 'ask', 'do', 'gate', 'end'];
+  var GRAPH_KINDS = ['dialogue', 'machine'];
+  var EFFECT_OPS = ['value', 'add', 'sub', 'mul', 'push', 'remove', 'toggle', 'min', 'max', 'random'];
+  var CONDITION_OPS = ['all', 'any', 'not', 'var', 'flag', 'visited', 'list', 'const', 'chance'];
+  var COMPARATORS = ['eq', 'ne', 'lt', 'lte', 'gt', 'gte', 'in', 'has'];
+
+  // Every message the validator can emit. The storefront quotes this list, so it is
+  // data in the module rather than prose in a README.
+  var ERR = {
+    'spec.format': 'format must be "turnstate/1"',
+    'spec.kind': 'kind must be "dialogue" or "machine"',
+    'spec.id': 'id must be a lowercase slug of 2-48 characters',
+    'spec.title': 'title must be a non-empty string',
+    'spec.unknown-key': 'unknown key on the spec',
+    'spec.start': 'start must name an existing node',
+    'spec.budget': 'budget values must be positive integers',
+    'spec.locales': 'locales must be a non-empty array of BCP-47 strings',
+    'spec.default-locale': 'defaultLocale must be one of locales',
+    'graph.empty': 'the graph declares no nodes',
+    'node.kind': 'node kind is not one of the shipped kinds',
+    'node.unknown-key': 'unknown key on the node',
+    'node.text': 'text must be a string or a locale object',
+    'node.variants': 'variants must be an array of text values',
+    'node.once': 'once must be a text value',
+    'node.speaker': 'speaker must be a string',
+    'node.target': 'a to target must name an existing node',
+    'node.ask-choices': 'an ask node needs a non-empty choices array',
+    'node.choice-keys': 'a choice only takes id, label, when, do, to',
+    'node.choice-id': 'choice ids must be unique inside one node',
+    'node.choice-label': 'a choice needs a label',
+    'node.choice-target': 'a choice must point at an existing node',
+    'node.gate-branches': 'a gate node needs branches and an else target',
+    'node.gate-branch': 'a gate branch needs when and to',
+    'node.say-next': 'a say node needs to, or it dead-ends',
+    'node.guard': 'a node guard rejected entry',
+    'graph.cycle': 'the graph has a cycle',
+    'graph.no-terminal': 'the graph declares no end node',
+    'graph.unreachable': 'nothing reaches this node from start',
+    'budget.exhausted': 'the run hit its step or visit budget (a shape error in the budget itself is spec.budget)',
+    'machine.states': 'a machine spec needs a states object',
+    'machine.state': 'a state only takes entry, exit, on, always',
+    'machine.transition': 'a transition needs an event name and a to target',
+    'machine.target': 'a machine transition points at a state that does not exist',
+    'machine.always': 'an always rule needs when and to',
+    'cond.op': 'unknown condition operator',
+    'cond.shape': 'condition is not a recognised object',
+    'cond.nested': 'all/any need a non-empty array of conditions',
+    'cond.var': 'a var condition needs a variable name',
+    'cond.chance': 'chance must be a number between 0 and 1',
+    'cond.compare': 'unknown comparator',
+    'effect.op': 'unknown effect operator',
+    'effect.var': 'an effect needs a var name',
+    'effect.value': 'this effect needs a usable value',
+    'effect.key': 'unknown key on an effect',
+    'locale.missing': 'a text block is missing a declared locale',
+    'locale.unknown': 'a text block names an undeclared locale',
+    'interpolate.key': 'template refers to a variable that is not in the context',
+    'template.unbalanced': 'template has an unbalanced brace'
+  };
+
+  var ERROR_CODES = Object.keys(ERR).sort();
+
+  // ------------------------------------------------------------------ small helpers
+  function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  function isArr(v) { return Array.isArray(v); }
+  function isStr(v) { return typeof v === 'string'; }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function keys(o) { return Object.keys(o); }
+
+  function typeName(v) {
+    if (v === null) return 'null';
+    if (Array.isArray(v)) return 'array';
+    return typeof v;
+  }
+
+  function deepEqual(a, b) {
+    if (a === b) return true;
+    if (typeName(a) !== typeName(b)) return false;
+    if (Array.isArray(a)) {
+      if (a.length !== b.length) return false;
+      for (var i = 0; i < a.length; i++) if (!deepEqual(a[i], b[i])) return false;
+      return true;
+    }
+    if (isObj(a)) {
+      var ka = keys(a).sort(), kb = keys(b).sort();
+      if (ka.length !== kb.length) return false;
+      for (var j = 0; j < ka.length; j++) {
+        if (ka[j] !== kb[j]) return false;
+        if (!deepEqual(a[ka[j]], b[ka[j]])) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function clone(v) {
+    if (Array.isArray(v)) { var a = []; for (var i = 0; i < v.length; i++) a.push(clone(v[i])); return a; }
+    if (isObj(v)) { var o = {}, ks = keys(v); for (var j = 0; j < ks.length; j++) o[ks[j]] = clone(v[ks[j]]); return o; }
+    return v;
+  }
+
+  function TurnStateError(code, path, message) {
+    var e = Error((path ? path + ': ' : '') + (message || ERR[code] || code));
+    e.name = 'TurnStateError';
+    e.code = code;
+    e.path = path || null;
+    return e;
+  }
+
+  // ------------------------------------------------------------------ canonical JSON
+  // Sorted keys and no whitespace, so a save file has exactly one byte sequence per state.
+  function canonical(value) {
+    if (value === null) return 'null';
+    var t = typeof value;
+    if (t === 'number') {
+      if (!isFinite(value)) throw TurnStateError('effect.value', null, 'canonical() cannot encode ' + value);
+      return JSON.stringify(value);
+    }
+    if (t === 'string') return JSON.stringify(value);
+    if (t === 'boolean') return value ? 'true' : 'false';
+    if (Array.isArray(value)) {
+      var out = '[';
+      for (var i = 0; i < value.length; i++) {
+        if (i) out += ',';
+        out += value[i] === undefined ? 'null' : canonical(value[i]);
+      }
+      return out + ']';
+    }
+    if (t === 'object') {
+      var ks = keys(value).sort(), parts = [];
+      for (var j = 0; j < ks.length; j++) {
+        if (value[ks[j]] === undefined) continue;
+        parts.push(JSON.stringify(ks[j]) + ':' + canonical(value[ks[j]]));
+      }
+      return '{' + parts.join(',') + '}';
+    }
+    throw TurnStateError('effect.value', null, 'canonical() cannot encode a ' + t);
+  }
+
+  function utf8(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0xd800 || c >= 0xe000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else {
+        i++;
+        c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+        out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      }
+    }
+    return out;
+  }
+
+  // FNV-1a over the UTF-8 bytes, then over the same bytes reversed: 16 hex chars from two
+  // independent 32-bit folds. Small, dependency-free, and reproducible in any language.
+  function digest(input) {
+    var bytes = utf8(String(input));
+    var a = 0x811c9dc5, b = 0x01000193, i;
+    for (i = 0; i < bytes.length; i++) {
+      a = Math.imul(a ^ bytes[i], 16777619) >>> 0;
+      b = Math.imul(b + bytes[i] + i, 2654435761) >>> 0;
+    }
+    for (i = bytes.length - 1; i >= 0; i--) {
+      a = Math.imul(a ^ bytes[i] ^ (i & 0xff), 2246822519) >>> 0;
+      b = Math.imul(b ^ bytes[i], 3266489917) >>> 0;
+    }
+    return hex32(a) + hex32(b);
+  }
+
+  function hex32(n) {
+    var s = (n >>> 0).toString(16);
+    while (s.length < 8) s = '0' + s;
+    return s;
+  }
+
+  // ------------------------------------------------------------------ rng
+  function rng(seed) {
+    var s0;
+    if (typeof seed === 'number' && isFinite(seed)) s0 = Math.abs(Math.floor(seed)) >>> 0;
+    else s0 = parseInt(digest(String(seed)).slice(0, 8), 16) >>> 0;
+    if (!s0) s0 = 0x9e3779b9;
+    var state = s0 >>> 0;
+
+    function uint32() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+      t = (t ^ (t + Math.imul(t ^ (t >>> 7), t | 61))) >>> 0;
+      return (t ^ (t >>> 14)) >>> 0;
+    }
+
+    var api = {
+      seed: s0,
+      uint32: uint32,
+      float01: function () { return uint32() / 4294967296; },
+      int: function (lo, hi) {
+        if (!isNum(lo) || !isNum(hi)) throw TurnStateError('effect.value', null, 'rng.int needs two numbers');
+        lo = Math.floor(lo); hi = Math.floor(hi);
+        if (hi < lo) { var tmp = lo; lo = hi; hi = tmp; }
+        return lo + Math.floor(float01safe() * (hi - lo + 1));
+      },
+      bool: function (p) { return float01safe() < (isNum(p) ? p : 0.5); },
+      pick: function (list) {
+        if (!isArr(list) || !list.length) throw TurnStateError('effect.value', null, 'rng.pick needs a non-empty array');
+        return list[uint32() % list.length];
+      },
+      weighted: function (items, weight) {
+        if (!isArr(items) || !items.length) throw TurnStateError('effect.value', null, 'rng.weighted needs a non-empty array');
+        if (isArr(weight) && weight.length !== items.length) {
+          throw TurnStateError('effect.value', null, 'a weight array must match the item count');
+        }
+        var total = 0, w = [];
+        for (var i = 0; i < items.length; i++) {
+          var v = isArr(weight) ? weight[i]
+            : typeof weight === 'function' ? weight(items[i], i)
+              : (isObj(items[i]) ? items[i][weight || 'weight'] : items[i]);
+          if (!isNum(v) || v < 0) throw TurnStateError('effect.value', null, 'weights must be non-negative numbers');
+          w.push(v); total += v;
+        }
+        if (total <= 0) throw TurnStateError('effect.value', null, 'weights sum to zero');
+        var r = float01safe() * total;
+        for (var j = 0; j < w.length; j++) { r -= w[j]; if (r < 0) return items[j]; }
+        return items[items.length - 1];
+      },
+      shuffle: function (list) {
+        var a = list.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = uint32() % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      },
+      state: function () { return state >>> 0; },
+      setState: function (n) { state = (n >>> 0); return api; }
+    };
+
+    function float01safe() { return uint32() / 4294967296; }
+    return api;
+  }
+
+  // ------------------------------------------------------------------ conditions
+  function readPath(obj, dotted) {
+    var parts = String(dotted).split('.'), cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur === null || cur === undefined) return undefined;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+
+  function compare(op, left, right) {
+    switch (op) {
+      case 'eq': return deepEqual(left, right);
+      case 'ne': return !deepEqual(left, right);
+      case 'lt': return isNum(left) && isNum(right) ? left < right : String(left) < String(right);
+      case 'lte': return isNum(left) && isNum(right) ? left <= right : String(left) <= String(right);
+      case 'gt': return isNum(left) && isNum(right) ? left > right : String(left) > String(right);
+      case 'gte': return isNum(left) && isNum(right) ? left >= right : String(left) >= String(right);
+      case 'in': return isArr(right) ? right.indexOf(left) >= 0 : false;
+      case 'has': return Array.isArray(left) ? left.indexOf(right) >= 0 : false;
+      default: return false;
+    }
+  }
+
+  // ctx = {vars, visits, rng}
+  function evaluate(cond, ctx) {
+    ctx = ctx || {};
+    if (cond === undefined || cond === null) return true;
+    if (typeof cond === 'boolean') return cond;
+    if (!isObj(cond)) throw TurnStateError('cond.shape', null, 'condition must be an object, got ' + typeName(cond));
+
+    var ks = keys(cond);
+    if (!ks.length) return true;
+
+    // var / visited / list are anchors: they may carry comparators beside them.
+    var anchor = null;
+    for (var ai = 0; ai < ks.length; ai++) {
+      if (ks[ai] === 'var' || ks[ai] === 'visited' || ks[ai] === 'list') anchor = ks[ai];
+    }
+    if (anchor && ks.length > 1) {
+      if (anchor === 'list') {
+        if (!isStr(cond.list)) throw TurnStateError('cond.var', 'list', 'list must name a variable');
+        if (!('has' in cond)) throw TurnStateError('cond.compare', 'list', 'a list condition needs has');
+        return compare('has', readPath(ctx.vars || {}, cond.list), cond.has);
+      }
+      var aops = comparatorsIn(cond, [anchor]);
+      if (!aops.length) throw TurnStateError('cond.shape', anchor, anchor + ' needs a comparator beside it');
+      var aval = anchor === 'visited'
+        ? ((ctx.visits && ctx.visits[cond.visited]) || 0)
+        : readPath(ctx.vars || {}, cond[anchor]);
+      return applyComparators(aval, cond, aops, anchor);
+    }
+    if (ks.length === 1 && ks[0] === 'all') {
+      var list = cond.all;
+      if (!isArr(list) || !list.length) throw TurnStateError('cond.nested', 'all', ERR['cond.nested']);
+      for (var i = 0; i < list.length; i++) if (!evaluate(list[i], ctx)) return false;
+      return true;
+    }
+    if (ks.length === 1 && ks[0] === 'any') {
+      var any = cond.any;
+      if (!isArr(any) || !any.length) throw TurnStateError('cond.nested', 'any', ERR['cond.nested']);
+      for (var j = 0; j < any.length; j++) if (evaluate(any[j], ctx)) return true;
+      return false;
+    }
+    if (ks.length === 1 && ks[0] === 'not') return !evaluate(cond.not, ctx);
+    if (ks.length === 1 && ks[0] === 'const') {
+      if (typeof cond.const !== 'boolean') throw TurnStateError('cond.shape', 'const', 'const must be true or false');
+      return cond.const;
+    }
+    if (ks.length === 1 && ks[0] === 'chance') {
+      var p = cond.chance;
+      if (!isNum(p) || p < 0 || p > 1) throw TurnStateError('cond.chance', 'chance', ERR['cond.chance']);
+      if (!ctx.rng) throw TurnStateError('cond.chance', 'chance', 'a chance condition needs an rng in the context');
+      return ctx.rng.float01() < p;
+    }
+    if (ks.length === 1 && ks[0] === 'flag') {
+      return !!readPath(ctx.vars || {}, cond.flag);
+    }
+    if (ks.length === 1 && ks[0] === 'list') {
+      if (!isStr(cond.list)) throw TurnStateError('cond.var', 'list', 'list must name a variable');
+      if (!('has' in cond)) throw TurnStateError('cond.compare', 'list', 'a list condition needs has');
+      return compare('has', readPath(ctx.vars || {}, cond.list), cond.has);
+    }
+    if (ks.length === 1 && ks[0] === 'visited') {
+      var seen = (ctx.visits && ctx.visits[cond.visited]) || 0;
+      var ops = comparatorsIn(cond, ['visited']);
+      if (!ops.length) return seen > 0;
+      return applyComparators(seen, cond, ops, 'visited');
+    }
+    if (ks.indexOf('var') >= 0) {
+      if (!isStr(cond.var)) throw TurnStateError('cond.var', 'var', ERR['cond.var']);
+      var val = readPath(ctx.vars || {}, cond.var);
+      var ops2 = comparatorsIn(cond, ['var']);
+      if (!ops2.length) return !!val;
+      return applyComparators(val, cond, ops2, 'var');
+    }
+    throw TurnStateError('cond.op', ks[0], ERR['cond.op'] + ': ' + ks[0]);
+  }
+
+  function comparatorsIn(cond, skip) {
+    var out = [], ks = keys(cond);
+    for (var i = 0; i < ks.length; i++) {
+      if (skip.indexOf(ks[i]) >= 0) continue;
+      if (COMPARATORS.indexOf(ks[i]) < 0) throw TurnStateError('cond.op', ks[i], ERR['cond.op'] + ': ' + ks[i]);
+      out.push(ks[i]);
+    }
+    return out;
+  }
+
+  function applyComparators(val, cond, ops, anchor) {
+    for (var i = 0; i < ops.length; i++) {
+      if (!compare(ops[i], val, cond[ops[i]])) return false;
+    }
+    return ops.length > 0;
+  }
+
+  function walkCondition(cond, path, errors, opts) {
+    if (cond === undefined || cond === null) return;
+    if (typeof cond === 'boolean') return;
+    if (!isObj(cond)) {
+      errors.push({ code: 'cond.shape', path: path, message: 'condition must be an object, got ' + typeName(cond) });
+      return;
+    }
+    var ks = keys(cond);
+    if (!ks.length) { errors.push({ code: 'cond.shape', path: path, message: 'empty condition object' }); return; }
+    for (var i = 0; i < ks.length; i++) {
+      if (CONDITION_OPS.indexOf(ks[i]) < 0 && COMPARATORS.indexOf(ks[i]) < 0) {
+        errors.push({ code: 'cond.op', path: path + '.' + ks[i], message: ERR['cond.op'] + ': ' + ks[i] });
+      }
+    }
+    var soloOps = ['all', 'any', 'not', 'const', 'chance', 'flag'];
+    var opNames = [];
+    for (var m = 0; m < ks.length; m++) if (CONDITION_OPS.indexOf(ks[m]) >= 0) opNames.push(ks[m]);
+    var combinable = opNames.length === 1 && (opNames[0] === 'var' || opNames[0] === 'visited' || opNames[0] === 'list');
+    if (opNames.length > 1 || (opNames.length === 1 && !combinable && ks.length > 1)) {
+      errors.push({ code: 'cond.shape', path: path, message: 'a condition object takes one operator, got ' + ks.join(',') });
+    }
+    if ('all' in cond || 'any' in cond) {
+      var arr = cond[ks[0]];
+      if (!isArr(arr) || !arr.length) {
+        errors.push({ code: 'cond.nested', path: path + '.' + ks[0], message: ERR['cond.nested'] });
+      } else {
+        for (var j = 0; j < arr.length; j++) walkCondition(arr[j], path + '.' + ks[0] + '[' + j + ']', errors, opts);
+      }
+    }
+    if ('not' in cond) walkCondition(cond.not, path + '.not', errors, opts);
+    if ('chance' in cond && (!isNum(cond.chance) || cond.chance < 0 || cond.chance > 1)) {
+      errors.push({ code: 'cond.chance', path: path + '.chance', message: ERR['cond.chance'] });
+    }
+    if ('var' in cond && !isStr(cond.var)) errors.push({ code: 'cond.var', path: path + '.var', message: ERR['cond.var'] });
+    if ('flag' in cond && !isStr(cond.flag)) errors.push({ code: 'cond.var', path: path + '.flag', message: 'flag must name a variable' });
+    if ('list' in cond && !isStr(cond.list)) errors.push({ code: 'cond.var', path: path + '.list', message: 'list must name a variable' });
+    if ('list' in cond && !('has' in cond)) errors.push({ code: 'cond.compare', path: path + '.list', message: 'a list condition needs has' });
+    if ('visited' in cond && !isStr(cond.visited)) errors.push({ code: 'node.target', path: path + '.visited', message: 'visited must name a node' });
+    if ('visited' in cond && isStr(cond.visited) && opts && opts.nodes && !opts.nodes[cond.visited]) {
+      errors.push({ code: 'node.target', path: path + '.visited', message: 'visited refers to an unknown node: ' + cond.visited });
+    }
+    if ('list' in cond) {
+      for (var li = 0; li < ks.length; li++) {
+        if (ks[li] !== 'list' && ks[li] !== 'has') {
+          errors.push({ code: 'cond.compare', path: path + '.' + ks[li], message: 'a list condition only takes has' });
+        }
+      }
+    }
+    var cmps = comparatorsInSafe(cond);
+    for (var k = 0; k < cmps.length; k++) {
+      var op = cmps[k];
+      if (op === 'in' && !isArr(cond[op])) errors.push({ code: 'cond.compare', path: path + '.' + op, message: 'in needs an array' });
+      if (op === 'has' && !('list' in cond) && !('var' in cond)) errors.push({ code: 'cond.compare', path: path + '.' + op, message: 'has needs list or var' });
+    }
+  }
+
+  function comparatorsInSafe(cond) {
+    var out = [], ks = keys(cond);
+    for (var i = 0; i < ks.length; i++) if (COMPARATORS.indexOf(ks[i]) >= 0) out.push(ks[i]);
+    return out;
+  }
+
+  // ------------------------------------------------------------------ effects
+  function applyEffects(list, vars, ctx) {
+    if (!list) return vars;
+    if (!isArr(list)) throw TurnStateError('effect.op', null, 'effects must be an array');
+    ctx = ctx || {};
+    for (var i = 0; i < list.length; i++) {
+      var eff = list[i];
+      if (!isObj(eff)) throw TurnStateError('effect.op', 'effects[' + i + ']', 'an effect must be an object');
+      var name = eff.var, op = eff.op;
+      if (!isStr(name)) throw TurnStateError('effect.var', 'effects[' + i + '].var', ERR['effect.var']);
+      if (EFFECT_OPS.indexOf(op) < 0) throw TurnStateError('effect.op', 'effects[' + i + '].op', ERR['effect.op'] + ': ' + op);
+      var cur = readPath(vars, name);
+      var next;
+      if (op === 'value') next = eff.value;
+      else if (op === 'add') next = (typeof cur === 'number' ? cur : 0) + needNum(eff, i, 'add');
+      else if (op === 'sub') next = (typeof cur === 'number' ? cur : 0) - needNum(eff, i, 'sub');
+      else if (op === 'mul') next = (typeof cur === 'number' ? cur : 0) * needNum(eff, i, 'mul');
+      else if (op === 'min') next = Math.min(typeof cur === 'number' ? cur : Infinity, needNum(eff, i, 'min'));
+      else if (op === 'max') next = Math.max(typeof cur === 'number' ? cur : -Infinity, needNum(eff, i, 'max'));
+      else if (op === 'toggle') next = !cur;
+      else if (op === 'push') {
+        var arr = isArr(cur) ? cur.slice() : (cur === undefined ? [] : [cur]);
+        arr.push(eff.value);
+        next = arr;
+      } else if (op === 'remove') {
+        var src = isArr(cur) ? cur.slice() : [];
+        for (var k = src.length - 1; k >= 0; k--) if (deepEqual(src[k], eff.value)) src.splice(k, 1);
+        next = src;
+      } else { // random
+        if (!ctx.rng) throw TurnStateError('effect.op', 'effects[' + i + '].op', 'a random effect needs an rng in the context');
+        var spec = eff.range;
+        if (isArr(spec) && spec.length === 2) next = ctx.rng.int(spec[0], spec[1]);
+        else if (isArr(eff.from)) next = ctx.rng.pick(eff.from);
+        else next = ctx.rng.float01();
+      }
+      writePath(vars, name, next);
+    }
+    return vars;
+  }
+
+  function needNum(eff, i, op) {
+    if (!isNum(eff.value)) throw TurnStateError('effect.value', 'effects[' + i + '].value', op + ' needs a numeric value');
+    return eff.value;
+  }
+
+  function writePath(obj, dotted, value) {
+    var parts = String(dotted).split('.'), cur = obj;
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (!isObj(cur[parts[i]])) cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = value;
+  }
+
+  function walkEffects(list, path, errors, knownVars) {
+    if (list === undefined || list === null) return;
+    if (!isArr(list)) { errors.push({ code: 'effect.op', path: path, message: 'effects must be an array' }); return; }
+    for (var i = 0; i < list.length; i++) {
+      var eff = list[i], p = path + '[' + i + ']';
+      if (!isObj(eff)) { errors.push({ code: 'effect.op', path: p, message: 'an effect must be an object' }); continue; }
+      if (!isStr(eff.var)) errors.push({ code: 'effect.var', path: p + '.var', message: ERR['effect.var'] });
+      else if (knownVars && Object.prototype.hasOwnProperty.call(knownVars, eff.var) === false &&
+        String(eff.var).indexOf('.') < 0) {
+        errors.push({ code: 'effect.var', path: p + '.var', message: 'effect writes an undeclared variable: ' + eff.var });
+      }
+      if (EFFECT_OPS.indexOf(eff.op) < 0) errors.push({ code: 'effect.op', path: p + '.op', message: ERR['effect.op'] + ': ' + eff.op });
+      else if ((eff.op === 'add' || eff.op === 'sub' || eff.op === 'mul' || eff.op === 'min' || eff.op === 'max') && !isNum(eff.value)) {
+        errors.push({ code: 'effect.value', path: p + '.value', message: eff.op + ' needs a numeric value' });
+      }
+      var allowed = ['var', 'op', 'value', 'range', 'from'];
+      var ks = keys(eff);
+      for (var j = 0; j < ks.length; j++) if (allowed.indexOf(ks[j]) < 0) {
+        errors.push({ code: 'effect.key', path: p + '.' + ks[j], message: ERR['effect.key'] + ': ' + ks[j] });
+      }
+      if ('range' in eff) {
+        var r = eff.range;
+        if (!isArr(r) || r.length !== 2 || !isNum(r[0]) || !isNum(r[1])) {
+          errors.push({ code: 'effect.value', path: p + '.range', message: 'range must be [min, max] numbers' });
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ text
+  // text is a plain string, or {en: "...", tr: "..."}, or an array of either (variants).
+  function localeChain(locale, defaultLocale, available) {
+    var chain = [];
+    if (locale) chain.push(locale);
+    if (locale && locale.indexOf('-') > 0) chain.push(locale.slice(0, locale.indexOf('-')));
+    if (defaultLocale && chain.indexOf(defaultLocale) < 0) chain.push(defaultLocale);
+    for (var i = 0; i < (available || []).length; i++) if (chain.indexOf(available[i]) < 0) chain.push(available[i]);
+    return chain;
+  }
+
+  function resolveText(text, locale, opts) {
+    opts = opts || {};
+    var defaultLocale = opts.defaultLocale || opts.locale || 'en';
+    var value = text, variant = -1;
+    if (isArr(text)) {
+      if (!text.length) return { string: '', locale: null, variant: -1, missing: true };
+      var idx = 0;
+      if (opts.rng) idx = opts.rng.uint32() % text.length;
+      else if (isNum(opts.index)) idx = ((opts.index % text.length) + text.length) % text.length;
+      value = text[idx];
+      variant = idx;
+    }
+    if (isStr(value)) return { string: value, locale: null, variant: variant, missing: false };
+    if (!isObj(value)) return { string: '', locale: null, variant: variant, missing: true };
+    var chain = localeChain(locale, defaultLocale, keys(value));
+    for (var i = 0; i < chain.length; i++) {
+      if (isStr(value[chain[i]])) return { string: value[chain[i]], locale: chain[i], variant: variant, missing: false };
+    }
+    return { string: '', locale: null, variant: variant, missing: true };
+  }
+
+  function escapeHTML(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // {name} is substituted and escaped, {@name} is raw. onMissing: 'keep' | 'empty' | 'throw'.
+  function interpolate(tpl, ctxVars, opts) {
+    opts = opts || {};
+    if (!isStr(tpl)) return tpl;
+    var onMissing = opts.onMissing || 'keep', missing = [];
+    var out = tpl.replace(/\{(@?)([A-Za-z_][A-Za-z0-9_.]*)\}/g, function (m, raw, name) {
+      var v = readPath(ctxVars || {}, name);
+      if (v === undefined) {
+        missing.push(name);
+        if (onMissing === 'throw') throw TurnStateError('interpolate.key', name, ERR['interpolate.key'] + ': ' + name);
+        return onMissing === 'empty' ? '' : m;
+      }
+      if (v === null) return '';
+      var s = (typeof v === 'object') ? canonical(v) : String(v);
+      return raw ? s : escapeHTML(s);
+    });
+    if (isArr(opts.missing)) { opts.missing.length = 0; for (var q = 0; q < missing.length; q++) opts.missing.push(missing[q]); }
+    return out;
+  }
+
+  function countBraces(tpl) {
+    var open = 0, close = 0;
+    for (var i = 0; i < tpl.length; i++) { if (tpl[i] === '{') open++; else if (tpl[i] === '}') close++; }
+    return open - close;
+  }
+
+  // ------------------------------------------------------------------ validation
+  function validate(spec) {
+    var errors = [], warnings = [];
+    function err(code, path, message) { errors.push({ code: code, path: path || null, message: message || ERR[code] }); }
+
+    if (!isObj(spec)) { err('cond.shape', '$', 'a graph must be an object'); return { ok: false, errors: errors, warnings: warnings, codes: [] }; }
+    if (spec.format !== FORMAT) err('spec.format', '$.format', 'format must be "' + FORMAT + '", got ' + JSON.stringify(spec.format));
+    if (GRAPH_KINDS.indexOf(spec.kind) < 0) err('spec.kind', '$.kind', ERR['spec.kind']);
+    if (!isStr(spec.id) || !/^[a-z0-9][a-z0-9-]{1,47}$/.test(spec.id)) err('spec.id', '$.id', ERR['spec.id']);
+    if (spec.title !== undefined && !isStr(spec.title)) err('spec.title', '$.title', ERR['spec.title']);
+
+    var locales = ['en'];
+    if (spec.locales !== undefined) {
+      if (!isArr(spec.locales) || !spec.locales.length || !spec.locales.every(isStr)) err('spec.locales', '$.locales', ERR['spec.locales']);
+      else locales = spec.locales;
+    }
+    if (spec.defaultLocale !== undefined && locales.indexOf(spec.defaultLocale) < 0) {
+      err('spec.default-locale', '$.defaultLocale', ERR['spec.default-locale']);
+    }
+    var defaultLocale = spec.defaultLocale || locales[0];
+
+    var declared = {};
+    if (spec.vars !== undefined) {
+      if (!isObj(spec.vars)) err('cond.shape', '$.vars', 'vars must be an object');
+      else { var vk = keys(spec.vars); for (var vi = 0; vi < vk.length; vi++) declared[vk[vi]] = true; }
+    }
+
+    if (spec.budget !== undefined) {
+      var b = spec.budget;
+      if (!isObj(b)) err('spec.budget', '$.budget', ERR['spec.budget']);
+      else {
+        var bk = keys(b);
+        for (var bi = 0; bi < bk.length; bi++) {
+          if (bk[bi] !== 'steps' && bk[bi] !== 'visits') err('spec.unknown-key', '$.budget.' + bk[bi], 'unknown budget key: ' + bk[bi]);
+          else if (!isNum(b[bk[bi]]) || b[bk[bi]] <= 0 || Math.floor(b[bk[bi]]) !== b[bk[bi]]) {
+            err('spec.budget', '$.budget.' + bk[bi], ERR['spec.budget']);
+          }
+        }
+      }
+    }
+
+    var topAllowed = ['format', 'kind', 'id', 'title', 'notes', 'locales', 'defaultLocale', 'vars', 'budget', 'start', 'nodes', 'states'];
+    var tk = keys(spec);
+    for (var t = 0; t < tk.length; t++) if (topAllowed.indexOf(tk[t]) < 0) err('spec.unknown-key', '$.' + tk[t], ERR['spec.unknown-key'] + ': ' + tk[t]);
+
+    var isMachine = spec.kind === 'machine';
+    var bag = isMachine ? spec.states : spec.nodes;
+    var bagName = isMachine ? 'states' : 'nodes';
+    if (!isObj(bag)) {
+      err(isMachine ? 'machine.states' : 'graph.empty', '$.' + bagName, isMachine ? ERR['machine.states'] : 'a dialogue needs a nodes object');
+      return finish(errors, warnings);
+    }
+    var ids = keys(bag);
+    if (!ids.length) { err('graph.empty', '$.' + bagName, ERR['graph.empty']); return finish(errors, warnings); }
+    var idSet = {};
+    for (var q = 0; q < ids.length; q++) idSet[ids[q]] = true;
+
+    if (!isStr(spec.start)) err('spec.start', '$.start', 'start must be a string');
+    else if (!idSet[spec.start]) err('spec.start', '$.start', 'start names a node that does not exist: ' + spec.start);
+
+    function checkText(text, path, code) {
+      code = code || 'node.text';
+      if (isStr(text)) { if (countBraces(text)) err('template.unbalanced', path, ERR['template.unbalanced']); return; }
+      if (isArr(text)) {
+        if (!text.length) { err('node.variants', path, 'variants array is empty'); return; }
+        for (var i = 0; i < text.length; i++) checkText(text[i], path + '[' + i + ']');
+        return;
+      }
+      if (isObj(text)) {
+        var lk = keys(text);
+        if (!lk.length) { err('node.text', path, 'locale object is empty'); return; }
+        for (var j = 0; j < lk.length; j++) {
+          if (locales.indexOf(lk[j]) < 0) err('locale.unknown', path + '.' + lk[j], 'undeclared locale: ' + lk[j]);
+          if (!isStr(text[lk[j]])) err('node.text', path + '.' + lk[j], 'text must be a string per locale');
+          else if (countBraces(text[lk[j]])) err('template.unbalanced', path + '.' + lk[j], ERR['template.unbalanced']);
+        }
+        if (lk.indexOf(defaultLocale) < 0) err('locale.missing', path, ERR['locale.missing'] + ': ' + defaultLocale);
+        return;
+      }
+      err(code, path, ERR[code] + ' (got ' + typeName(text) + ')');
+    }
+
+    function checkTargets(target, path, allowedKinds, code) {
+      code = code || 'node.target';
+      if (!isStr(target)) { err(code, path, 'to must be a node name'); return; }
+      if (!idSet[target]) { err(code, path, 'to names a node that does not exist: ' + target); return; }
+      if (allowedKinds) {
+        var nk = bag[target].kind;
+        if (allowedKinds.indexOf(nk) < 0) err('node.kind', path, 'target ' + target + ' is kind "' + nk + '"; expected ' + allowedKinds.join('/'));
+      }
+    }
+
+    for (var n = 0; n < ids.length; n++) {
+      var nid = ids[n], node = bag[nid], path = '$.' + bagName + '.' + nid;
+      if (!isObj(node)) { err('node.unknown-key', path, 'a node must be an object'); continue; }
+
+      if (isMachine) {
+        var allowed = ['entry', 'exit', 'on', 'always'];
+        var mk = keys(node);
+        for (var m0 = 0; m0 < mk.length; m0++) if (allowed.indexOf(mk[m0]) < 0) err('machine.state', path + '.' + mk[m0], ERR['machine.state']);
+        walkEffects(node.entry, path + '.entry', errors, declared);
+        walkEffects(node.exit, path + '.exit', errors, declared);
+        if (node.on !== undefined) {
+          if (!isArr(node.on)) err('machine.transition', path + '.on', 'on must be an array');
+          else for (var m1 = 0; m1 < node.on.length; m1++) {
+            var tr = node.on[m1], tp = path + '.on[' + m1 + ']';
+            if (!isObj(tr)) { err('machine.transition', tp, 'a transition must be an object'); continue; }
+            if (!isStr(tr.event) || !tr.event) err('machine.transition', tp + '.event', 'a transition needs an event name');
+            var trAllowed = ['event', 'to', 'when', 'do'];
+            var trk = keys(tr);
+            for (var m2 = 0; m2 < trk.length; m2++) if (trAllowed.indexOf(trk[m2]) < 0) err('machine.transition', tp + '.' + trk[m2], 'unknown transition key: ' + trk[m2]);
+            if ('to' in tr) checkTargets(tr.to, tp + '.to', null, 'machine.target');
+            walkCondition(tr.when, tp + '.when', errors, { nodes: idSet });
+            walkEffects(tr.do, tp + '.do', errors, declared);
+          }
+        }
+        if (node.always !== undefined) {
+          if (!isArr(node.always)) err('machine.always', path + '.always', 'always must be an array');
+          else for (var m3 = 0; m3 < node.always.length; m3++) {
+            var al = node.always[m3], ap = path + '.always[' + m3 + ']';
+            if (!isObj(al)) { err('machine.always', ap, 'an always rule must be an object'); continue; }
+            if (!isObj(al.when)) err('machine.always', ap + '.when', 'an always rule needs when');
+            else walkCondition(al.when, ap + '.when', errors, { nodes: idSet });
+            if (!isStr(al.to)) err('machine.always', ap + '.to', ERR['machine.always']);
+            else checkTargets(al.to, ap + '.to', null, 'machine.target');
+            walkEffects(al.do, ap + '.do', errors, declared);
+            var alk = keys(al);
+            for (var m4 = 0; m4 < alk.length; m4++) if (['when', 'to', 'do'].indexOf(alk[m4]) < 0) err('machine.always', ap + '.' + alk[m4], 'unknown always key: ' + alk[m4]);
+          }
+        }
+        continue;
+      }
+
+      if (NODE_KINDS.indexOf(node.kind) < 0) { err('node.kind', path + '.kind', ERR['node.kind'] + ': ' + JSON.stringify(node.kind)); continue; }
+      var dk = keys(node);
+      var nodeAllowed = {
+        say: ['kind', 'speaker', 'text', 'variants', 'once', 'set', 'when', 'to', 'notes'],
+        ask: ['kind', 'prompt', 'set', 'when', 'choices', 'notes'],
+        do: ['kind', 'set', 'when', 'to', 'else', 'notes'],
+        gate: ['kind', 'branches', 'else', 'when', 'set', 'notes'],
+        end: ['kind', 'text', 'variants', 'set', 'when', 'result', 'notes']
+      }[node.kind];
+      for (var d0 = 0; d0 < dk.length; d0++) if (nodeAllowed.indexOf(dk[d0]) < 0) err('node.unknown-key', path + '.' + dk[d0], ERR['node.unknown-key'] + ': ' + dk[d0]);
+
+      walkEffects(node.set, path + '.set', errors, declared);
+      walkCondition(node.when, path + '.when', errors, { nodes: idSet });
+      if ('text' in node) checkText(node.text, path + '.text');
+      if ('variants' in node) {
+        if (!isArr(node.variants)) err('node.variants', path + '.variants', ERR['node.variants']);
+        else for (var v1 = 0; v1 < node.variants.length; v1++) checkText(node.variants[v1], path + '.variants[' + v1 + ']');
+      }
+      if ('once' in node) checkText(node.once, path + '.once', 'node.once');
+      if ('speaker' in node && !isStr(node.speaker)) err('node.speaker', path + '.speaker', ERR['node.speaker']);
+      if ('result' in node && !isStr(node.result) && !isObj(node.result)) err('node.text', path + '.result', 'result must be a string or an object');
+
+      if (node.kind === 'ask') {
+        if (!isArr(node.choices) || !node.choices.length) err('node.ask-choices', path + '.choices', ERR['node.ask-choices']);
+        else {
+          var seenIds = {};
+          for (var c = 0; c < node.choices.length; c++) {
+            var ch = node.choices[c], cp = path + '.choices[' + c + ']';
+            if (!isObj(ch)) { err('node.ask-choices', cp, 'a choice must be an object'); continue; }
+            var chAllowed = ['id', 'label', 'when', 'do', 'to', 'hint'];
+            var chk = keys(ch);
+            for (var c0 = 0; c0 < chk.length; c0++) if (chAllowed.indexOf(chk[c0]) < 0) err('node.choice-keys', cp + '.' + chk[c0], ERR['node.choice-keys'] + ': ' + chk[c0]);
+            if (!isStr(ch.id) || !ch.id) err('node.choice-id', cp + '.id', 'a choice needs an id');
+            else if (seenIds[ch.id]) err('node.choice-id', cp + '.id', 'duplicate choice id in one node: ' + ch.id);
+            else seenIds[ch.id] = true;
+            if (!('label' in ch)) err('node.choice-label', cp + '.label', ERR['node.choice-label']);
+            else checkText(ch.label, cp + '.label');
+            walkCondition(ch.when, cp + '.when', errors, { nodes: idSet });
+            walkEffects(ch.do, cp + '.do', errors, declared);
+            checkTargets(ch.to, cp + '.to', null, 'node.choice-target');
+          }
+        }
+      } else if (node.kind === 'gate') {
+        if (!isArr(node.branches) || !node.branches.length) err('node.gate-branches', path + '.branches', ERR['node.gate-branches']);
+        else for (var g = 0; g < node.branches.length; g++) {
+          var br = node.branches[g], bp = path + '.branches[' + g + ']';
+          if (!isObj(br) || !isObj(br.when) || !('to' in br)) { err('node.gate-branch', bp, ERR['node.gate-branch']); continue; }
+          walkCondition(br.when, bp + '.when', errors, { nodes: idSet });
+          checkTargets(br.to, bp + '.to');
+          var brk = keys(br);
+          for (var g0 = 0; g0 < brk.length; g0++) if (['when', 'to', 'do'].indexOf(brk[g0]) < 0) err('node.gate-branch', bp + '.' + brk[g0], 'unknown branch key: ' + brk[g0]);
+          walkEffects(br.do, bp + '.do', errors, declared);
+        }
+        if (!('else' in node)) err('node.gate-branches', path + '.else', 'a gate needs an else target');
+        else checkTargets(node.else, path + '.else');
+      } else if (node.kind === 'do') {
+        if ('to' in node) checkTargets(node.to, path + '.to');
+        else err('node.target', path + '.to', 'a do node needs a to target');
+        if ('else' in node) checkTargets(node.else, path + '.else');
+      } else if (node.kind === 'say') {
+        if ('to' in node) checkTargets(node.to, path + '.to');
+        else warnings.push({ code: 'node.say-next', path: path, message: ERR['node.say-next'] });
+      }
+    }
+
+    // structural warnings: reachability, terminals, locale coverage
+    var analysis = null;
+    try { analysis = analyze(spec); } catch (e) { analysis = null; }
+    if (analysis) {
+      for (var u = 0; u < analysis.unreachable.length; u++) {
+        warnings.push({ code: 'graph.unreachable', path: '$.' + bagName + '.' + analysis.unreachable[u], message: 'no path from start reaches ' + analysis.unreachable[u] });
+      }
+      if (!analysis.terminals.length) warnings.push({ code: 'graph.no-terminal', path: '$.' + bagName, message: 'the graph declares no terminal node' });
+      var miss = analysis.localeCoverage.missingLocales;
+      for (var ml = 0; ml < miss.length; ml++) {
+        warnings.push({
+          code: 'locale.missing',
+          path: '$.' + bagName + '.' + miss[ml].node + '.' + miss[ml].block,
+          message: 'node ' + miss[ml].node + ' has no ' + miss[ml].locale + ' for ' + miss[ml].block
+        });
+      }
+      if (analysis.cycles.length) warnings.push({ code: 'graph.cycle', path: '$.' + bagName, message: analysis.cycles.length + ' cycle(s): the visits budget is what keeps them finite' });
+    }
+
+    return finish(errors, warnings);
+
+    function finish(e, w) {
+      var codes = {}, out = [];
+      for (var i = 0; i < e.length; i++) if (!codes[e[i].code]) { codes[e[i].code] = true; out.push(e[i].code); }
+      for (var j = 0; j < w.length; j++) if (!codes[w[j].code]) { codes[w[j].code] = true; out.push(w[j].code); }
+      return { ok: e.length === 0, errors: e, warnings: w, codes: out.sort() };
+    }
+  }
+
+  // ------------------------------------------------------------------ analysis
+  function edgeList(spec) {
+    var edges = [], isMachine = spec.kind === 'machine';
+    var bag = isMachine ? (spec.states || {}) : (spec.nodes || {});
+    var ids = keys(bag);
+    for (var i = 0; i < ids.length; i++) {
+      var node = bag[ids[i]];
+      if (!isObj(node)) continue;
+      if (isMachine) {
+        var on = node.on || [];
+        for (var a = 0; a < on.length; a++) if (on[a] && isStr(on[a].to)) edges.push({ from: ids[i], to: on[a].to, label: on[a].event || '', guard: !!on[a].when });
+        var al = node.always || [];
+        for (var b = 0; b < al.length; b++) if (al[b] && isStr(al[b].to)) edges.push({ from: ids[i], to: al[b].to, label: 'always', guard: true });
+      } else {
+        if (isStr(node.to)) edges.push({ from: ids[i], to: node.to, label: '', guard: false });
+        var ch = node.choices || [];
+        for (var c = 0; c < ch.length; c++) if (ch[c] && isStr(ch[c].to)) edges.push({ from: ids[i], to: ch[c].to, label: ch[c].id || '', guard: !!ch[c].when });
+        var br = node.branches || [];
+        for (var d = 0; d < br.length; d++) if (br[d] && isStr(br[d].to)) edges.push({ from: ids[i], to: br[d].to, label: 'branch', guard: true });
+        if (isStr(node.else)) edges.push({ from: ids[i], to: node.else, label: 'else', guard: false });
+      }
+    }
+    return edges;
+  }
+
+  function scc(nodes, adj) {
+    // Tarjan, iterative so a big graph cannot blow the JS stack.
+    var index = 0, stack = [], onStack = {}, low = {}, num = {}, out = [];
+    for (var s = 0; s < nodes.length; s++) {
+      var root = nodes[s];
+      if (num[root] !== undefined) continue;
+      var work = [{ n: root, pi: 0 }];
+      var order = [];
+      while (work.length) {
+        var fr = work[work.length - 1], n = fr.n;
+        if (fr.pi === 0) { num[n] = index; low[n] = index; index++; stack.push(n); onStack[n] = true; }
+        var neighbours = adj[n] || [], pushed = false;
+        for (var i = fr.pi; i < neighbours.length; i++) {
+          var w = neighbours[i];
+          if (num[w] === undefined) { fr.pi = i + 1; work.push({ n: w, pi: 0 }); pushed = true; break; }
+          else if (onStack[w]) low[n] = Math.min(low[n], num[w]);
+        }
+        if (pushed) continue;
+        work.pop();
+        if (work.length) {
+          var parent = work[work.length - 1].n;
+          low[parent] = Math.min(low[parent], low[n]);
+        }
+        if (low[n] === num[n]) {
+          var comp = [];
+          for (;;) {
+            var x = stack.pop(); onStack[x] = false; comp.push(x);
+            if (x === n) break;
+          }
+          out.push(comp);
+        }
+        order.push(n);
+      }
+    }
+    return out;
+  }
+
+  function analyze(spec) {
+    if (!isObj(spec)) throw TurnStateError('cond.shape', '$', 'analyze needs a graph object');
+    var isMachine = spec.kind === 'machine';
+    var bag = isMachine ? (spec.states || {}) : (spec.nodes || {});
+    var ids = keys(bag);
+    var idSet = {};
+    for (var i = 0; i < ids.length; i++) idSet[ids[i]] = true;
+    var edges = edgeList(spec).filter(function (e) { return idSet[e.to]; });
+
+    var adj = {}, indeg = {};
+    for (var a = 0; a < ids.length; a++) { adj[ids[a]] = []; indeg[ids[a]] = 0; }
+    for (var b = 0; b < edges.length; b++) {
+      if (adj[edges[b].from].indexOf(edges[b].to) < 0) adj[edges[b].from].push(edges[b].to);
+      indeg[edges[b].to]++;
+    }
+
+    // reachability by BFS from start
+    var reachable = {}, order = [], depth = {};
+    var start = isStr(spec.start) && idSet[spec.start] ? spec.start : null;
+    if (start) {
+      var q = [start];
+      reachable[start] = true; depth[start] = 0;
+      while (q.length) {
+        var cur = q.shift();
+        order.push(cur);
+        var nb = adj[cur] || [];
+        for (var c = 0; c < nb.length; c++) {
+          if (!reachable[nb[c]]) { reachable[nb[c]] = true; depth[nb[c]] = depth[cur] + 1; q.push(nb[c]); }
+        }
+      }
+    }
+    var unreachable = ids.filter(function (x) { return !reachable[x]; });
+
+    var components = scc(ids, adj);
+    var cycles = [], largest = 0;
+    for (var k = 0; k < components.length; k++) {
+      var comp = components[k];
+      if (comp.length > 1) { cycles.push(comp.slice().sort()); largest = Math.max(largest, comp.length); }
+      else if ((adj[comp[0]] || []).indexOf(comp[0]) >= 0) { cycles.push(comp.slice()); largest = Math.max(largest, 1); }
+    }
+
+    var kinds = {}, terminals = [], deadEnds = [], guarded = 0, effects = 0, choices = 0;
+    for (var m = 0; m < ids.length; m++) {
+      var node = bag[ids[m]] || {};
+      var kind = isMachine ? 'state' : String(node.kind || 'unset');
+      kinds[kind] = (kinds[kind] || 0) + 1;
+      var outs = (adj[ids[m]] || []).length;
+      if (!outs) {
+        if (!isMachine && node.kind === 'end') terminals.push(ids[m]);
+        else if (isMachine) terminals.push(ids[m]);
+        else deadEnds.push(ids[m]);
+      }
+      if (isMachine) {
+        var ons = node.on || []; effects += (node.entry || []).length + (node.exit || []).length;
+        for (var oo = 0; oo < ons.length; oo++) { if (ons[oo] && ons[oo].when) guarded++; if (ons[oo] && ons[oo].do) effects += ons[oo].do.length; }
+        var als = node.always || [];
+        for (var aa = 0; aa < als.length; aa++) { if (als[aa] && als[aa].when) guarded++; if (als[aa] && als[aa].do) effects += als[aa].do.length; }
+      } else {
+        var cs = node.choices || [];
+        choices += cs.length;
+        effects += (node.set || []).length;
+        for (var p = 0; p < cs.length; p++) { if (cs[p] && cs[p].when) guarded++; if (cs[p] && cs[p].do) effects += cs[p].do.length; }
+        var bs = node.branches || [];
+        for (var r = 0; r < bs.length; r++) { if (bs[r] && bs[r].when) guarded++; if (bs[r] && bs[r].do) effects += bs[r].do.length; }
+        if (node.when) guarded++;
+      }
+    }
+
+    var outDeg = {};
+    for (var ei = 0; ei < edges.length; ei++) outDeg[edges[ei].from] = (outDeg[edges[ei].from] || 0) + 1;
+    var outCounts = keys(outDeg).map(function (k) { return outDeg[k]; });
+    var maxHops = 0, reachableCount = 0;
+    for (var key in depth) { if (depth[key] > maxHops) maxHops = depth[key]; }
+    for (var key2 in reachable) if (reachable[key2]) reachableCount++;
+
+    var acyclic = cycles.length === 0;
+    var longestPath = null;
+    if (acyclic && start) {
+      // exact longest path on a DAG: process in BFS-order topological passes
+      var dist = {}, best = 0;
+      var sortedIds = ids.slice().sort(function (x, y) { return (depth[x] === undefined ? 1e9 : depth[x]) - (depth[y] === undefined ? 1e9 : depth[y]); });
+      for (var t = 0; t < sortedIds.length; t++) {
+        var nd = sortedIds[t];
+        if (dist[nd] === undefined) dist[nd] = (nd === start ? 0 : -1);
+        if (dist[nd] < 0) continue;
+        var nn = adj[nd] || [];
+        for (var u2 = 0; u2 < nn.length; u2++) {
+          dist[nn[u2]] = Math.max(dist[nn[u2]] === undefined ? -1 : dist[nn[u2]], dist[nd] + 1);
+          if (dist[nn[u2]] > best) best = dist[nn[u2]];
+        }
+      }
+      longestPath = best;
+    }
+
+    var locales = isArr(spec.locales) && spec.locales.length ? spec.locales : ['en'];
+    var missingLocales = [], textNodes = 0;
+    for (var w2 = 0; w2 < ids.length; w2++) {
+      var nd2 = bag[ids[w2]] || {};
+      var blocks = [];
+      if (nd2.text) blocks.push(['text', nd2.text]);
+      if (nd2.once) blocks.push(['once', nd2.once]);
+      if (nd2.prompt) blocks.push(['prompt', nd2.prompt]);
+      if (isArr(nd2.variants)) for (var vy = 0; vy < nd2.variants.length; vy++) blocks.push(['variants[' + vy + ']', nd2.variants[vy]]);
+      var cls = nd2.choices || [];
+      for (var y = 0; y < cls.length; y++) {
+        if (!cls[y]) continue;
+        if (cls[y].label) blocks.push(['choices[' + y + '].label', cls[y].label]);
+        if (cls[y].hint) blocks.push(['choices[' + y + '].hint', cls[y].hint]);
+      }
+      for (var z = 0; z < blocks.length; z++) {
+        var blk = blocks[z][1];
+        if (isArr(blk)) blk = blk[0];
+        if (!isObj(blk)) continue;
+        textNodes++;
+        for (var li = 0; li < locales.length; li++) {
+          if (!isStr(blk[locales[li]])) missingLocales.push({ node: ids[w2], locale: locales[li], block: blocks[z][0] });
+        }
+      }
+    }
+
+    return {
+      id: spec.id,
+      graphKind: isMachine ? 'machine' : 'dialogue',
+      nodes: ids.length,
+      edges: edges.length,
+      kinds: kinds,
+      start: start,
+      reachable: reachableCount,
+      unreachable: unreachable.sort(),
+      terminals: terminals.sort(),
+      deadEnds: deadEnds.sort(),
+      cycles: cycles,
+      largestCycle: largest,
+      maxHops: maxHops,
+      longestPath: longestPath,
+      acyclic: acyclic,
+      inDegrees: indeg,
+      branchMax: outCounts.length ? Math.max.apply(null, outCounts) : 0,
+      branchAvg: outCounts.length ? round(outCounts.reduce(function (s, x) { return s + x; }, 0) / outCounts.length, 4) : 0,
+      choices: choices,
+      guards: guarded,
+      effects: effects,
+      textBlocks: textNodes,
+      localeCoverage: { locales: locales.slice(), checked: textNodes, missingLocales: missingLocales }
+    };
+  }
+
+  function round(x, p) { var m = Math.pow(10, p); return Math.round(x * m) / m; }
+
+  // ------------------------------------------------------------------ runtimes
+  function sessionBase(spec, opts, startNode) {
+    opts = opts || {};
+    var budget = spec.budget || {};
+    var st = {
+      spec: spec,
+      vars: clone(isObj(spec.vars) ? spec.vars : {}),
+      visits: {},
+      journal: [],
+      step: 0,
+      node: startNode || null,
+      line: null,
+      lineText: null,
+      over: false,
+      result: null,
+      locale: opts.locale || spec.defaultLocale || (isArr(spec.locales) ? spec.locales[0] : 'en'),
+      defaultLocale: spec.defaultLocale || (isArr(spec.locales) ? spec.locales[0] : 'en'),
+      rng: rng(opts.seed === undefined ? 1 : opts.seed),
+      hooks: { enter: [], change: [], end: [], choose: [] },
+      budget: {
+        steps: isNum(budget.steps) ? budget.steps : (opts.maxSteps || 200),
+        visits: isNum(budget.visits) ? budget.visits : (opts.maxVisits || 4)
+      },
+      errors: []
+    };
+    st.ctx = function () { return { vars: st.vars, visits: st.visits, rng: st.rng }; };
+    return st;
+  }
+
+  function record(st, ev) {
+    ev.i = st.journal.length;
+    st.journal.push(ev);
+  }
+
+  function bumpVisit(st, id) {
+    st.visits[id] = (st.visits[id] || 0) + 1;
+    if (st.visits[id] > st.budget.visits) {
+      throw TurnStateError('budget.exhausted', id, ERR['budget.exhausted'] + ': node ' + id + ' allows ' + st.budget.visits + ' visits');
+    }
+  }
+
+  function spendStep(st) {
+    st.step++;
+    if (st.step > st.budget.steps) {
+      throw TurnStateError('budget.exhausted', null, ERR['budget.exhausted'] + ': after ' + st.budget.steps + ' steps');
+    }
+  }
+
+  function traceOf(st) {
+    return digest(canonical({
+      graph: st.spec.id, node: st.node, vars: st.vars, visits: st.visits,
+      step: st.step, over: st.over, result: st.result, rng: st.rng.state(),
+      journal: st.journal
+    }));
+  }
+
+  function snapshotOf(st) {
+    return canonical({
+      v: 1, format: FORMAT, graph: st.spec.id, graphDigest: digest(canonical(st.spec)),
+      node: st.node, vars: st.vars, visits: st.visits, step: st.step,
+      over: st.over, result: st.result, rng: st.rng.state(), locale: st.locale,
+      line: st.line, journal: st.journal
+    });
+  }
+
+  function saveState(st) { return snapshotOf(st); }
+
+  function loadInto(st, snapshot) {
+    var data = typeof snapshot === 'string' ? JSON.parse(snapshot) : clone(snapshot);
+    if (!isObj(data)) throw TurnStateError('spec.start', null, 'snapshot must be an object or canonical string');
+    if (data.graph && data.graph !== st.spec.id) {
+      throw TurnStateError('spec.id', null, 'snapshot is for graph ' + data.graph + ', loaded graph is ' + st.spec.id);
+    }
+    if (data.format && data.format !== FORMAT) throw TurnStateError('spec.format', null, 'snapshot format ' + data.format);
+    st.vars = clone(data.vars || {});
+    st.visits = clone(data.visits || {});
+    st.journal = clone(data.journal || []);
+    st.step = data.step || 0;
+    st.over = !!data.over;
+    st.result = data.result === undefined ? null : data.result;
+    st.node = data.node || st.node;
+    st.locale = data.locale || st.locale;
+    st.rng.setState(data.rng || 0);
+    st.line = isObj(data.line) ? clone(data.line) : null;
+    st.lineText = null;
+    return st;
+  }
+
+  function fireHook(st, name, payload) {
+    var list = st.hooks[name] || [];
+    for (var i = 0; i < list.length; i++) list[i](payload);
+  }
+
+  // ---------------------------------------------------------- dialogue runtime
+  function createDialogue(graph, opts) {
+    if (!isObj(graph) || graph.kind !== 'dialogue') {
+      throw TurnStateError('spec.kind', '$.kind', 'createDialogue needs kind "dialogue"');
+    }
+    var check = validate(graph);
+    if (!check.ok) throw TurnStateError(check.errors[0].code, check.errors[0].path, check.errors[0].message);
+    var nodes = graph.nodes;
+    var st = sessionBase(graph, opts, null);
+
+    function enter(id) {
+      var node = nodes[id];
+      st.node = id;
+      bumpVisit(st, id);
+      spendStep(st);
+      if (isObj(node.when) && !evaluate(node.when, st.ctx())) {
+        throw TurnStateError('node.guard', id, 'guard on ' + id + ' rejected entry');
+      }
+      applyEffects(node.set, st.vars, st.ctx());
+      if (node.kind === 'end') {
+        st.over = true;
+        st.result = node.result === undefined ? id : node.result;
+        record(st, { ev: 'end', node: id });
+        resolveLine(id, node);
+        fireHook(st, 'end', { node: id, result: st.result, text: st.line });
+        return;
+      }
+      record(st, { ev: 'enter', node: id });
+      resolveLine(id, node);
+      fireHook(st, 'enter', { node: id, kind: node.kind, text: st.line });
+      if (node.kind === 'do') {
+        if (isStr(node.to)) return enter(node.to);
+        if (isStr(node.else)) return enter(node.else);
+        throw TurnStateError('node.target', id, 'do node ' + id + ' has no outgoing target');
+      }
+      if (node.kind === 'gate') {
+        var brs = node.branches || [];
+        for (var i = 0; i < brs.length; i++) {
+          if (!isObj(brs[i].when) || evaluate(brs[i].when, st.ctx())) {
+            applyEffects(brs[i].do, st.vars, st.ctx());
+            return enter(brs[i].to);
+          }
+        }
+        return enter(node.else);
+      }
+    }
+
+    function resolveLine(id, node) {
+      var text = node.text !== undefined ? node.text : node.prompt;
+      if (isArr(node.variants) && node.variants.length) {
+        text = node.variants[st.rng.uint32() % node.variants.length];
+      } else if (node.once && (st.visits[id] || 0) > 1) {
+        text = node.once;
+      }
+      st.lineText = text;
+      renderLine(id, text);
+    }
+
+    // re-resolve the visible line from the text block already chosen for it: a locale switch relabels
+    // in place, it never burns another variant draw or replays a node's effects
+    function renderLine(id, text) {
+      var node = nodes[id] || {};
+      var r = resolveText(text, st.locale, { defaultLocale: st.defaultLocale });
+      st.line = {
+        node: id,
+        kind: node.kind,
+        speaker: node.speaker || null,
+        string: interpolate(r.string, withVisits(), { onMissing: 'keep' }),
+        locale: r.locale || st.locale,
+        missing: r.missing
+      };
+      return st.line;
+    }
+
+    // after a restore the chosen text block is not in the snapshot, so rebuild it from the node:
+    // the once rule applies, a rotating variant stays on the base text rather than burning a draw
+    function relabel() {
+      if (!st.line || !st.node) return st.line;
+      if (!st.lineText) {
+        var node = nodes[st.node];
+        if (!node) return st.line;
+        st.lineText = node.text !== undefined ? node.text : node.prompt;
+        if (node.once && (st.visits[st.node] || 0) > 1) st.lineText = node.once;
+      }
+      return renderLine(st.node, st.lineText);
+    }
+
+    function withVisits() {
+      var out = {};
+      for (var k in st.vars) if (Object.prototype.hasOwnProperty.call(st.vars, k)) out[k] = st.vars[k];
+      out.visits = st.visits;
+      out.node = st.node;
+      out.count = st.step;
+      return out;
+    }
+
+    var api = {
+      get node() { return st.node; },
+      get vars() { return st.vars; },
+      get visits() { return st.visits; },
+      get journal() { return st.journal; },
+      get over() { return st.over; },
+      get result() { return st.result; },
+      get steps() { return st.step; },
+      locale: function (l) { if (l === undefined) return st.locale; st.locale = l; relabel(); return api; },
+      start: function () {
+        record(st, { ev: 'start', node: graph.start });
+        enter(graph.start);
+        return api.line();
+      },
+      line: function () { return st.line; },
+      text: function () { return st.line ? st.line.string : ''; },
+      speaker: function () { return st.line ? st.line.speaker : null; },
+      choices: function () {
+        var node = nodes[st.node];
+        if (!node || node.kind !== 'ask') return [];
+        var out = [];
+        var list = node.choices || [];
+        for (var i = 0; i < list.length; i++) {
+          var ch = list[i];
+          var enabled = !isObj(ch.when) || evaluate(ch.when, st.ctx());
+          var r = resolveText(ch.label, st.locale, { defaultLocale: st.defaultLocale });
+          out.push({
+            id: ch.id,
+            label: interpolate(r.string, withVisits(), { onMissing: 'keep' }),
+            enabled: enabled,
+            to: ch.to,
+            hint: ch.hint ? interpolate(resolveText(ch.hint, st.locale, { defaultLocale: st.defaultLocale }).string, withVisits(), {}) : null
+          });
+        }
+        return out;
+      },
+      enabled: function () { return api.choices().filter(function (c) { return c.enabled; }); },
+      choose: function (id) {
+        var node = nodes[st.node];
+        if (!node || node.kind !== 'ask') throw TurnStateError('node.ask-choices', st.node, 'current node ' + st.node + ' is not an ask node');
+        var list = node.choices || [], found = null;
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) found = list[i];
+        if (!found) throw TurnStateError('node.choice-id', id, 'no choice with id ' + id + ' on node ' + st.node);
+        if (isObj(found.when) && !evaluate(found.when, st.ctx())) {
+          throw TurnStateError('node.choice-id', id, 'choice ' + id + ' is locked by its guard');
+        }
+        spendStep(st);
+        record(st, { ev: 'choose', node: st.node, id: id });
+        fireHook(st, 'choose', { node: st.node, id: id });
+        applyEffects(found.do, st.vars, st.ctx());
+        enter(found.to);
+        return api.line();
+      },
+      advance: function () {
+        var node = nodes[st.node];
+        if (!node) throw TurnStateError('spec.start', st.node, 'no current node');
+        if (node.kind === 'end') return api.line();
+        if (node.kind === 'ask') throw TurnStateError('node.ask-choices', st.node, 'node ' + st.node + ' expects choose()');
+        if (!isStr(node.to)) throw TurnStateError('node.target', st.node, 'node ' + st.node + ' has no to target');
+        record(st, { ev: 'advance', node: st.node });
+        enter(node.to);
+        return api.line();
+      },
+      on: function (name, fn) {
+        if (!st.hooks[name]) throw TurnStateError('cond.op', name, 'unknown hook: ' + name);
+        st.hooks[name].push(fn);
+        return api;
+      },
+      trace: function () { return traceOf(st); },
+      save: function () { return snapshotOf(st); },
+      restore: function (snapshot) {
+        loadInto(st, snapshot);
+        // The line travels inside the snapshot. Re-deriving it here would draw from the restored
+        // stream, so a save/restore round trip would shift every later random line.
+        if (st.node && nodes[st.node] && !st.line) resolveLine(st.node, nodes[st.node]);
+        return api.line();
+      },
+      replay: function (journal) { return replayDialogue(graph, journal, { seed: opts && opts.seed, locale: st.locale }); }
+    };
+    return api;
+  }
+
+  function replayDialogue(graph, journal, opts) {
+    var s = createDialogue(graph, opts);
+    s.start();
+    var events = journal || [];
+    for (var i = 0; i < events.length; i++) {
+      var ev = events[i];
+      if (ev.ev === 'choose') s.choose(ev.id);
+      else if (ev.ev === 'advance' && !s.over) s.advance();
+      if (s.over) break;
+    }
+    return s;
+  }
+
+  // ---------------------------------------------------------- machine runtime
+  function createMachine(spec, opts) {
+    if (!isObj(spec) || spec.kind !== 'machine') {
+      throw TurnStateError('spec.kind', '$.kind', 'createMachine needs kind "machine"');
+    }
+    var check = validate(spec);
+    if (!check.ok) throw TurnStateError(check.errors[0].code, check.errors[0].path, check.errors[0].message);
+    var states = spec.states;
+    var st = sessionBase(spec, opts, spec.start);
+
+    function effectsFor(list) { applyEffects(list, st.vars, st.ctx()); }
+
+    function runAlways(from) {
+      var node = states[from], guard = 0;
+      while (node && isArr(node.always) && node.always.length) {
+        if (guard++ > st.budget.steps) throw TurnStateError('budget.exhausted', from, ERR['budget.exhausted'] + ': always rules did not settle in ' + from);
+        var fired = null;
+        for (var i = 0; i < node.always.length; i++) {
+          if (evaluate(node.always[i].when, st.ctx())) { fired = node.always[i]; break; }
+        }
+        if (!fired) return from;
+        spendStep(st);
+        record(st, { ev: 'always', from: from, to: fired.to });
+        effectsFor(node.exit);
+        effectsFor(fired.do);
+        effectsFor(states[fired.to].entry);
+        bumpVisit(st, fired.to);
+        st.node = fired.to;
+        fireHook(st, 'change', { from: from, to: fired.to, event: 'always' });
+        from = fired.to;
+        node = states[from];
+        if (isTerminal(from)) return from;
+      }
+      return from;
+    }
+
+    function isTerminal(id) {
+      var node = states[id];
+      return !(isArr(node.on) && node.on.length) && !(isArr(node.always) && node.always.length);
+    }
+
+    effectsFor(states[spec.start].entry);
+    bumpVisit(st, spec.start);
+    record(st, { ev: 'start', node: spec.start });
+    fireHook(st, 'change', { from: null, to: spec.start, event: null });
+    runAlways(spec.start);
+
+    var api = {
+      get state() { return st.node; },
+      get vars() { return st.vars; },
+      get visits() { return st.visits; },
+      get journal() { return st.journal; },
+      get steps() { return st.step; },
+      get over() { return isTerminal(st.node); },
+      in: function (id) { return st.node === id; },
+      events: function () {
+        var node = states[st.node], out = [], on = (node && node.on) || [];
+        for (var i = 0; i < on.length; i++) if (out.indexOf(on[i].event) < 0) out.push(on[i].event);
+        return out.sort();
+      },
+      can: function (event) {
+        var node = states[st.node], on = (node && node.on) || [];
+        for (var i = 0; i < on.length; i++) {
+          if (on[i].event === event && (!isObj(on[i].when) || evaluate(on[i].when, st.ctx()))) return true;
+        }
+        return false;
+      },
+      send: function (event, payload) {
+        var from = st.node, node = states[from];
+        spendStep(st);
+        if (payload !== undefined) {
+          if (!isObj(payload)) throw TurnStateError('cond.shape', null, 'payload must be an object');
+          for (var pk in payload) if (Object.prototype.hasOwnProperty.call(payload, pk)) st.vars[pk] = payload[pk];
+        }
+        var on = (node && node.on) || [], fired = null;
+        for (var i = 0; i < on.length; i++) {
+          if (on[i].event !== event) continue;
+          if (isObj(on[i].when) && !evaluate(on[i].when, st.ctx())) continue;
+          fired = on[i];
+          break;
+        }
+        record(st, { ev: 'send', from: from, event: event, to: fired ? (fired.to || from) : null });
+        if (!fired) return { state: from, transition: null, changed: false };
+        var internal = !isStr(fired.to);
+        if (!internal) effectsFor(node.exit);
+        effectsFor(fired.do);
+        if (internal) {
+          fireHook(st, 'change', { from: from, to: from, event: event, internal: true });
+          runAlways(from);
+          return { state: from, transition: fired, changed: true, internal: true };
+        }
+        bumpVisit(st, fired.to);
+        st.node = fired.to;
+        effectsFor(states[fired.to].entry);
+        fireHook(st, 'change', { from: from, to: fired.to, event: event });
+        runAlways(fired.to);
+        return { state: st.node, transition: fired, changed: true };
+      },
+      on: function (name, fn) {
+        if (!st.hooks[name]) throw TurnStateError('cond.op', name, 'unknown hook: ' + name);
+        st.hooks[name].push(fn);
+        return api;
+      },
+      trace: function () { return traceOf(st); },
+      save: function () { return snapshotOf(st); },
+      restore: function (snapshot) {
+        loadInto(st, snapshot);
+        return api;
+      },
+      history: function () {
+        var out = [];
+        for (var i = 0; i < st.journal.length; i++) if (st.journal[i].ev === 'send') out.push(st.journal[i]);
+        return out;
+      },
+      replay: function (journal) {
+        var m = createMachine(spec, { seed: opts && opts.seed });
+        var events = journal || st.journal;
+        for (var j = 0; j < events.length; j++) if (events[j].ev === 'send') m.send(events[j].event);
+        return m;
+      }
+    };
+    return api;
+  }
+
+  // ------------------------------------------------------------------ export aids
+  function toDot(spec) {
+    var isMachine = spec.kind === 'machine';
+    var bag = isMachine ? (spec.states || {}) : (spec.nodes || {});
+    var ids = keys(bag);
+    var lines = ['digraph ' + (spec.id || 'graph').replace(/[^A-Za-z0-9_]/g, '_') + ' {',
+      '  rankdir=LR;',
+      '  node [fontname="Avenir Next", shape=box, style="rounded,filled", fillcolor="#f6ecdb"];'];
+    for (var i = 0; i < ids.length; i++) {
+      var node = bag[ids[i]] || {};
+      var kind = isMachine ? 'state' : (node.kind || 'unset');
+      var shape = kind === 'end' ? 'doublecircle' : (kind === 'ask' || kind === 'gate' ? 'diamond' : 'box');
+      var style = ids[i] === spec.start ? 'rounded,filled,bold' : (kind === 'end' ? 'filled' : 'rounded,filled');
+      lines.push('  "' + ids[i] + '" [label="' + ids[i] + '\\n' + kind + '", shape=' + shape +
+        ', style="' + style + '"];');
+    }
+    var edges = edgeList(spec);
+    for (var e = 0; e < edges.length; e++) {
+      var lab = edges[e].label + (edges[e].guard ? ' [guard]' : '');
+      lines.push('  "' + edges[e].from + '" -> "' + edges[e].to + '"' +
+        (lab ? ' [label="' + lab.replace(/"/g, '') + '"]' : '') + ';');
+    }
+    lines.push('}');
+    return lines.join('\n') + '\n';
+  }
+
+  // Patch a shipped graph without editing it: nodes are merged, new ids are prefixed.
+  function extend(base, patch, opts) {
+    opts = opts || {};
+    var out = clone(base);
+    var prefix = opts.prefix || (patch.id ? patch.id + '-' : 'ext-');
+    var isMachine = base.kind === 'machine';
+    var bagName = isMachine ? 'states' : 'nodes';
+    var src = patch[isMachine ? 'states' : 'nodes'] || {};
+    var mapping = {};
+    var ids = keys(src);
+    for (var i = 0; i < ids.length; i++) {
+      var nid = ids[i].indexOf(prefix) === 0 ? ids[i] : prefix + ids[i];
+      mapping[ids[i]] = nid;
+    }
+    out[bagName] = out[bagName] || {};
+    for (var j = 0; j < ids.length; j++) out[bagName][mapping[ids[j]]] = src[ids[j]];
+    // rewrite the patch's internal targets, and the base's hook targets listed in opts.attach
+    var attach = opts.attach || {};
+    var bag = out[bagName];
+    var bagIds = keys(bag);
+    for (var k = 0; k < bagIds.length; k++) {
+      var node = bag[bagIds[k]];
+      if (!isObj(node)) continue;
+      if (mapping[node.to]) node.to = mapping[node.to];
+      if (mapping[node.else]) node.else = mapping[node.else];
+      var ch = node.choices || [];
+      for (var c = 0; c < ch.length; c++) if (ch[c] && mapping[ch[c].to]) ch[c].to = mapping[ch[c].to];
+      var br = node.branches || [];
+      for (var b = 0; b < br.length; b++) if (br[b] && mapping[br[b].to]) br[b].to = mapping[br[b].to];
+      var onl = node.on || [];
+      for (var o = 0; o < onl.length; o++) if (onl[o] && mapping[onl[o].to]) onl[o].to = mapping[onl[o].to];
+      var al = node.always || [];
+      for (var a = 0; a < al.length; a++) if (al[a] && mapping[al[a].to]) al[a].to = mapping[al[a].to];
+    }
+    for (var anchor in attach) {
+      if (!Object.prototype.hasOwnProperty.call(attach, anchor)) continue;
+      if (!bag[anchor]) continue;
+      var target = attach[anchor];
+      if (isArr(bag[anchor].choices)) {
+        bag[anchor].choices.push({ id: 'ext', label: { en: 'Continue' }, to: mapping[target] || target });
+      } else if (isStr(bag[anchor].to)) bag[anchor].to = mapping[target] || target;
+      else if (isStr(bag[anchor].else)) bag[anchor].else = mapping[target] || target;
+    }
+    if (patch.vars) for (var pv in patch.vars) if (Object.prototype.hasOwnProperty.call(patch.vars, pv)) out.vars[pv] = patch.vars[pv];
+    out.id = opts.id || (base.id + '+' + (patch.id || 'ext'));
+    return out;
+  }
+
+  // ------------------------------------------------------------------ schema
+  var SCHEMA = {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    $id: 'https://engincanklmci.itch.io/turnstate-12/schema/turnstate-1.json',
+    title: 'TurnState graph',
+    type: 'object',
+    required: ['format', 'kind', 'id', 'start'],
+    oneOf: [{ properties: { kind: { const: 'dialogue' }, nodes: { type: 'object' } }, required: ['nodes'] },
+    { properties: { kind: { const: 'machine' }, states: { type: 'object' } }, required: ['states'] }],
+    properties: {
+      format: { const: FORMAT },
+      kind: { enum: GRAPH_KINDS },
+      id: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{1,47}$' },
+      title: { type: 'string' },
+      notes: { type: 'string' },
+      locales: { type: 'array', minItems: 1, items: { type: 'string' } },
+      defaultLocale: { type: 'string' },
+      vars: { type: 'object' },
+      budget: {
+        type: 'object',
+        properties: { steps: { type: 'integer', minimum: 1 }, visits: { type: 'integer', minimum: 1 } },
+        additionalProperties: false
+      },
+      start: { type: 'string' },
+      nodes: { type: 'object', additionalProperties: { $ref: '#/definitions/node' } },
+      states: { type: 'object', additionalProperties: { $ref: '#/definitions/state' } }
+    },
+    definitions: {
+      localeText: {
+        oneOf: [{ type: 'string' }, { type: 'object' }, { type: 'array', minItems: 1, items: { type: 'object' } }]
+      },
+      condition: {
+        type: 'object',
+        properties: (function () {
+          var p = {
+            all: { type: 'array', items: { $ref: '#/definitions/condition' } },
+            any: { type: 'array', items: { $ref: '#/definitions/condition' } },
+            not: { $ref: '#/definitions/condition' },
+            var: { type: 'string' },
+            flag: { type: 'string' },
+            list: { type: 'string' },
+            visited: { type: 'string' },
+            const: { type: 'boolean' },
+            chance: { type: 'number', minimum: 0, maximum: 1 }
+          };
+          for (var i = 0; i < COMPARATORS.length; i++) if (!(COMPARATORS[i] in p)) p[COMPARATORS[i]] = {};
+          return p;
+        })()
+      },
+      effect: {
+        type: 'object',
+        required: ['var', 'op'],
+        additionalProperties: false,
+        properties: {
+          var: { type: 'string' },
+          op: { enum: EFFECT_OPS },
+          value: {},
+          range: { type: 'array', minItems: 2, maxItems: 2, items: { type: 'number' } },
+          from: { type: 'array', minItems: 1 }
+        }
+      },
+      node: {
+        type: 'object',
+        required: ['kind'],
+        properties: {
+          kind: { enum: NODE_KINDS },
+          speaker: { type: 'string' },
+          text: { $ref: '#/definitions/localeText' },
+          variants: { type: 'array' },
+          once: { $ref: '#/definitions/localeText' },
+          prompt: { $ref: '#/definitions/localeText' },
+          result: {},
+          set: { type: 'array', items: { $ref: '#/definitions/effect' } },
+          when: { $ref: '#/definitions/condition' },
+          to: { type: 'string' },
+          else: { type: 'string' },
+          branches: { type: 'array', items: { type: 'object', required: ['when', 'to'] } },
+          choices: {
+            type: 'array', minItems: 1,
+            items: {
+              type: 'object', required: ['id', 'label', 'to'], additionalProperties: false,
+              properties: {
+                id: { type: 'string' }, label: { $ref: '#/definitions/localeText' },
+                hint: { $ref: '#/definitions/localeText' },
+                when: { $ref: '#/definitions/condition' },
+                do: { type: 'array', items: { $ref: '#/definitions/effect' } },
+                to: { type: 'string' }
+              }
+            }
+          }
+        }
+      },
+      state: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          entry: { type: 'array', items: { $ref: '#/definitions/effect' } },
+          exit: { type: 'array', items: { $ref: '#/definitions/effect' } },
+          on: {
+            type: 'array',
+            items: {
+              type: 'object', required: ['event'], additionalProperties: false,
+              properties: {
+                event: { type: 'string' }, to: { type: 'string' },
+                when: { $ref: '#/definitions/condition' },
+                do: { type: 'array', items: { $ref: '#/definitions/effect' } }
+              }
+            }
+          },
+          always: {
+            type: 'array',
+            items: {
+              type: 'object', required: ['when', 'to'], additionalProperties: false,
+              properties: {
+                when: { $ref: '#/definitions/condition' }, to: { type: 'string' },
+                do: { type: 'array', items: { $ref: '#/definitions/effect' } }
+              }
+            }
+          }
+        }
+      }
+    }
+  };
+
+  return {
+    version: VERSION,
+    FORMAT: FORMAT,
+    SCHEMA: SCHEMA,
+    ERR: ERR,
+    ERROR_CODES: ERROR_CODES,
+    NODE_KINDS: NODE_KINDS,
+    GRAPH_KINDS: GRAPH_KINDS,
+    EFFECT_OPS: EFFECT_OPS,
+    CONDITION_OPS: CONDITION_OPS,
+    COMPARATORS: COMPARATORS,
+    validate: validate,
+    analyze: analyze,
+    evaluate: evaluate,
+    applyEffects: applyEffects,
+    resolveText: resolveText,
+    interpolate: interpolate,
+    escapeHTML: escapeHTML,
+    rng: rng,
+    digest: digest,
+    canonical: canonical,
+    deepEqual: deepEqual,
+    createMachine: createMachine,
+    createDialogue: createDialogue,
+    replay: replayDialogue,
+    toDot: toDot,
+    extend: extend,
+    save: saveState
+  };
+});
+</script>
+<script>
+var GRAPHS = [{"format":"turnstate/1","kind":"machine","id":"boss-phases","title":"Boss Phases","notes":"Fight director: always rules hand the fight over at health thresholds, an internal transition burns a cooldown, and two sink states end it.","locales":["en","tr"],"defaultLocale":"en","vars":{"hp":100,"player":60,"phase":1,"stagger":0,"combos":[],"enraged":false},"budget":{"steps":120,"visits":6},"start":"opening","states":{"opening":{"entry":[{"var":"phase","op":"value","value":1}],"on":[{"event":"engage","to":"phase-one"},{"event":"observe","to":"opening","do":[{"var":"stagger","op":"add","value":1}]}]},"phase-one":{"always":[{"when":{"var":"hp","lte":60},"to":"phase-two"}],"on":[{"event":"attack","to":"phase-one","do":[{"var":"hp","op":"sub","value":12}]},{"event":"slam","to":"phase-one","do":[{"var":"player","op":"sub","value":9}]},{"event":"parry","to":"phase-one","do":[{"var":"stagger","op":"add","value":2}]}]},"phase-two":{"entry":[{"var":"phase","op":"value","value":2},{"var":"combos","op":"push","value":"sweep"}],"always":[{"when":{"var":"hp","lte":25},"to":"phase-three"},{"when":{"var":"player","lte":0},"to":"lost"}],"on":[{"event":"attack","to":"phase-two","do":[{"var":"hp","op":"sub","value":8}]},{"event":"sweep","to":"phase-two","do":[{"var":"player","op":"sub","value":14}]},{"event":"roll","to":"phase-two","do":[{"var":"stagger","op":"max","value":0}]}]},"phase-three":{"entry":[{"var":"phase","op":"value","value":3},{"var":"enraged","op":"value","value":true},{"var":"hp","op":"min","value":25}],"always":[{"when":{"var":"hp","lte":0},"to":"won"}],"on":[{"event":"attack","to":"phase-three","do":[{"var":"hp","op":"sub","value":15}]},{"event":"flurry","to":"phase-three","do":[{"var":"player","op":"mul","value":0.6}]},{"event":"guard","to":"phase-three","do":[{"var":"player","op":"add","value":4}]}]},"won":{"entry":[{"var":"combos","op":"push","value":"finisher"},{"var":"hp","op":"value","value":0}]},"lost":{"entry":[{"var":"player","op":"value","value":0},{"var":"enraged","op":"value","value":false}]}}},{"format":"turnstate/1","kind":"machine","id":"campfire-night","title":"Campfire Night","notes":"Survival loop: the fire eats wood on every transition, weather rolls on entry, and an always rule ends the night the moment the coals go.","locales":["en","tr"],"defaultLocale":"en","vars":{"wood":6,"heat":3,"hours":0,"weather":"calm","eaten":false,"cookpot":[],"wake":"unknown"},"budget":{"steps":90,"visits":5},"start":"dusk","states":{"dusk":{"entry":[{"var":"weather","op":"random","from":["calm","drizzle","wind"]}],"on":[{"event":"build","to":"fire-up","when":{"var":"wood","gte":2}},{"event":"eat","to":"dusk","do":[{"var":"eaten","op":"value","value":true}]},{"event":"sleep-cold","to":"shivering"}]},"fire-up":{"entry":[{"var":"heat","op":"add","value":2},{"var":"wood","op":"sub","value":2}],"always":[{"when":{"var":"wood","lte":0},"to":"coals"}],"on":[{"event":"cook","to":"fire-up","when":{"not":{"flag":"eaten"}},"do":[{"var":"cookpot","op":"push","value":"stew"}]},{"event":"stoke","to":"fire-up","when":{"var":"wood","gte":1},"do":[{"var":"heat","op":"add","value":1}]},{"event":"nightfall","to":"night"}]},"night":{"entry":[{"var":"hours","op":"add","value":1},{"var":"heat","op":"sub","value":1}],"always":[{"when":{"var":"heat","lte":0},"to":"coals"}],"on":[{"event":"stoke","to":"fire-up","when":{"var":"wood","gte":2}},{"event":"watch","to":"night","do":[{"var":"hours","op":"add","value":1}]},{"event":"gathering","to":"gather"},{"event":"sleep","to":"deep-night","when":{"var":"hours","gte":2}}]},"gather":{"exit":[{"var":"heat","op":"sub","value":1}],"on":[{"event":"back","to":"night","do":[{"var":"wood","op":"add","value":3}]},{"event":"lost","to":"night","do":[{"var":"wood","op":"value","value":0}]}]},"deep-night":{"entry":[{"var":"hours","op":"add","value":3},{"var":"wake","op":"random","from":["warm","cold","raided"]}],"always":[{"when":{"var":"wake","eq":"raided"},"to":"morning"}],"on":[{"event":"dawn","to":"morning"}]},"coals":{"entry":[{"var":"heat","op":"value","value":0}],"on":[{"event":"relight","to":"fire-up","when":{"var":"wood","gte":1}}]},"shivering":{"entry":[{"var":"wake","op":"value","value":"cold"}],"on":[{"event":"relight","to":"fire-up","when":{"var":"wood","gte":2}}]},"morning":{"entry":[{"var":"cookpot","op":"remove","value":"stew"},{"var":"wood","op":"max","value":0}]}}},{"format":"turnstate/1","kind":"machine","id":"cutscene-seq","title":"Cutscene Sequencer","notes":"Interruptible playback: always rules advance the line timer on their own, skip jumps the queue, and an interruption flag decides which sink state owns the ending.","locales":["en","tr"],"defaultLocale":"en","vars":{"line":0,"total":4,"timer":0,"skips":0,"flags":[],"audio":"head","outcome":"playing"},"budget":{"steps":50,"visits":4},"start":"fade-in","states":{"fade-in":{"entry":[{"var":"line","op":"value","value":0},{"var":"timer","op":"value","value":1}],"always":[{"when":{"var":"timer","lte":0},"to":"line-one"}],"on":[{"event":"tick","to":"fade-in","do":[{"var":"timer","op":"sub","value":1}]}]},"line-one":{"entry":[{"var":"line","op":"add","value":1},{"var":"timer","op":"value","value":3}],"always":[{"when":{"var":"timer","lte":0},"to":"line-two"}],"on":[{"event":"tick","to":"line-one","do":[{"var":"timer","op":"sub","value":1}]},{"event":"skip","to":"line-two","do":[{"var":"skips","op":"add","value":1}]},{"event":"interrupt","to":"interrupted","do":[{"var":"flags","op":"push","value":"player-moved"}]}]},"line-two":{"entry":[{"var":"line","op":"add","value":1},{"var":"timer","op":"mul","value":0},{"var":"audio","op":"value","value":"ducked"}],"always":[{"when":{"var":"line","gte":3},"to":"line-three"}],"on":[{"event":"tick","to":"line-two","do":[{"var":"timer","op":"sub","value":1}]},{"event":"advance","to":"line-three"},{"event":"interrupt","to":"interrupted"}]},"line-three":{"entry":[{"var":"line","op":"add","value":1}],"always":[{"when":{"var":"line","gte":5},"to":"fade-out"}],"on":[{"event":"advance","to":"fade-out"},{"event":"hold","to":"line-three","do":[{"var":"flags","op":"push","value":"watched-twice"}]}]},"interrupted":{"entry":[{"var":"outcome","op":"value","value":"skipped"},{"var":"audio","op":"value","value":"full"}],"always":[{"when":{"var":"skips","gte":3},"to":"cut-short"}],"on":[{"event":"resume","to":"line-two"},{"event":"skip","to":"cut-short","do":[{"var":"skips","op":"add","value":1}]}]},"fade-out":{"entry":[{"var":"outcome","op":"value","value":"seen"},{"var":"flags","op":"push","value":"cutscene-complete"}],"on":[{"event":"reset","to":"fade-in","when":{"list":"flags","has":"watched-twice"}}]},"cut-short":{"entry":[{"var":"outcome","op":"value","value":"cut"},{"var":"line","op":"min","value":2}]}}},{"format":"turnstate/1","kind":"dialogue","id":"first-night","title":"First Night","notes":"Two people stuck in a cabin. Trust moves both ways, some lines only happen once, and the kettle is on a timer.","locales":["en","tr"],"defaultLocale":"en","vars":{"name":"friend","trust":0,"warmth":2,"kettle":0,"talked":[],"bed":"unmade","storm":"building"},"budget":{"steps":70,"visits":6},"start":"doorway","nodes":{"doorway":{"kind":"say","speaker":"ida","text":{"en":"\"You can take the bed. I'll take the floor and the argument.\"","tr":"\"Yatağı sen al. Ben zemini ve tartışmayı alırım.\""},"set":[{"var":"storm","op":"random","from":["building","breaking","passed"]}],"to":"room"},"room":{"kind":"ask","prompt":{"en":"The fire needs feeding. So does the silence.","tr":"Ateşin beslenmesi lazım. Sessizliğin de."},"choices":[{"id":"kettle","label":{"en":"Put the kettle on","tr":"Çayı koy"},"when":{"var":"kettle","lt":3},"do":[{"var":"kettle","op":"add","value":1}],"to":"kettle-line"},{"id":"wood","label":{"en":"Split more wood","tr":"Daha çok odun yarıl"},"do":[{"var":"warmth","op":"add","value":1},{"var":"trust","op":"add","value":1}],"to":"room"},{"id":"ask","label":{"en":"Ask about the scar on her hand","tr":"Elindeki yara izini sor"},"hint":{"en":"Only once","tr":"Yalnız bir kez"},"when":{"not":{"list":"talked","has":"scar"}},"do":[{"var":"talked","op":"push","value":"scar"},{"var":"trust","op":"add","value":2}],"to":"scar-line"},{"id":"lie","label":{"en":"Say the road was easy","tr":"Yolun kolay olduğunu söyle"},"when":{"not":{"list":"talked","has":"lie"}},"do":[{"var":"talked","op":"push","value":"lie"},{"var":"trust","op":"sub","value":2}],"to":"called"},{"id":"bed","label":{"en":"Make the bed properly","tr":"Yatağı düzgünce yap"},"when":{"var":"bed","eq":"unmade"},"do":[{"var":"bed","op":"value","value":"made"}],"to":"room"},{"id":"sleep","label":{"en":"Call it a night","tr":"Geceyi kapat"},"when":{"any":[{"var":"warmth","gte":5},{"visited":"room","gte":4}]},"to":"night"}]},"kettle-line":{"kind":"say","speaker":"ida","once":{"en":"She finds two cups without looking. Someone lived here.","tr":"İki fincanı bakmadan buluyor. Burada biri yaşamış."},"text":{"en":"\"Tea, then. That is the only polite thing left in this house.\"","tr":"\"Çay o halde. Bu evde kalan tek kibar şey o.\""},"set":[{"var":"trust","op":"add","value":1}],"to":"room"},"scar-line":{"kind":"say","speaker":"ida","variants":[{"en":"\"A door that shut wrong. I was faster than it was.\"","tr":"\"Ters kapanan bir kapı. Ondan hızlıydım.\""},{"en":"She turns her hand over once, then puts it back in her pocket.","tr":"Elini bir kez çevirir, sonra cebine geri koyar."}],"to":"room"},"called":{"kind":"say","speaker":"ida","text":{"en":"\"Mm. The blisters say otherwise, {name}.\"","tr":"\"Hmm. İzcikler aksini söylüyor, {name}.\""},"to":"room"},"night":{"kind":"gate","branches":[{"when":{"all":[{"var":"trust","gte":4},{"var":"warmth","gte":4}]},"to":"morning"},{"when":{"var":"trust","lt":0},"to":"cold-side"},{"when":{"chance":0.5},"to":"storm-in"}],"else":"silence"},"storm-in":{"kind":"say","speaker":"narrator","text":{"en":"The storm arrives on time, at least. Nothing else here does.","tr":"Fırtına en azından vaktinde geliyor. Burada başka hiçbir şey gelmiyor."},"set":[{"var":"storm","op":"value","value":"breaking"}],"to":"morning"},"cold-side":{"kind":"end","result":"cold","text":{"en":"You take the floor. The floor is a decision, not a punishment. Mostly.","tr":"Zemini sen alırsın. Zemin bir karar, ceza değil. Çoğunlukla."}},"silence":{"kind":"end","result":"even","text":{"en":"Two fires are going: one in the hearth, one nobody is feeding.","tr":"İki ateş yanıyor: biri ocakta, biri kimsenin beslemediği."}},"morning":{"kind":"end","result":"morning","set":[{"var":"talked","op":"push","value":"daylight"}],"text":{"en":"She has already made coffee. This counts as a conversation.","tr":"Çoktan kahve yapmış. Bu bir konuşma sayılır."}}}},{"format":"turnstate/1","kind":"dialogue","id":"foreman-shift","title":"Foreman Shift","notes":"A dock foreman, a shift board, and a loop that the step budget has to break — the graph genuinely can end two ways depending on the guard.","locales":["en","tr"],"defaultLocale":"en","vars":{"crew":4,"crates":12,"paid":0,"mood":"flat","notes":[],"overtime":0,"injury":false,"shift":"open"},"budget":{"steps":40,"visits":4},"start":"bell","nodes":{"bell":{"kind":"say","speaker":"foreman","text":{"en":"\"Twelve crates, four of you, one bell before the tide.\"","tr":"\"On iki koli, dört kişisiniz, sudan önce bir çan.\""},"set":[{"var":"mood","op":"value","value":"flat"}],"to":"floor"},"floor":{"kind":"ask","prompt":{"en":"The board says who is on what. The board is wrong.","tr":"Kadro kimin nerede olduğunu söylüyor. Kadro yanlış."},"choices":[{"id":"haul","label":{"en":"Haul a crate","tr":"Bir koli taşı"},"when":{"all":[{"var":"crates","gt":0},{"var":"crew","gt":0}]},"do":[{"var":"crates","op":"sub","value":1},{"var":"paid","op":"add","value":3}],"to":"tally"},{"id":"push","label":{"en":"Push the crew harder","tr":"Ekipten daha çok iste"},"hint":{"en":"Faster, riskier","tr":"Hızlı, riskli"},"when":{"not":{"flag":"injury"}},"do":[{"var":"crates","op":"sub","value":2},{"var":"paid","op":"add","value":5},{"var":"mood","op":"value","value":"sharp"}],"to":"risk"},{"id":"break","label":{"en":"Call ten minutes","tr":"On dakika mola ver"},"when":{"var":"overtime","lte":1},"do":[{"var":"overtime","op":"add","value":1},{"var":"crates","op":"max","value":0}],"to":"floor"},{"id":"note","label":{"en":"Write down who is late","tr":"Kimin geç kaldığını not al"},"when":{"not":{"list":"notes","has":"late"}},"do":[{"var":"notes","op":"push","value":"late"},{"var":"mood","op":"value","value":"strict"}],"to":"floor"},{"id":"close","label":{"en":"Close the shift","tr":"Vardiyayı kapat"},"when":{"const":true},"to":"payout"}]},"risk":{"kind":"gate","branches":[{"when":{"chance":0.35},"to":"hurt"}],"else":"tally"},"hurt":{"kind":"say","speaker":"foreman","text":{"en":"A hand gets where a plank was. The crew goes down to three and the quiet goes up.","tr":"Bir el, tahtanın olduğu yere gidiyor. Ekip üçe düşüyor, sessizlik yükseliyor."},"set":[{"var":"injury","op":"value","value":true},{"var":"crew","op":"sub","value":1},{"var":"mood","op":"value","value":"bad"}],"to":"tally"},"tally":{"kind":"gate","branches":[{"when":{"var":"crates","lte":0},"to":"payout"},{"when":{"all":[{"var":"crew","lte":0},{"visited":"floor","gte":2}]},"to":"no-hands"}],"else":"floor"},"no-hands":{"kind":"end","result":"short","set":[{"var":"shift","op":"value","value":"failed"}],"text":{"en":"Crates left, nobody left. The tide does not take requests.","tr":"Koli kaldı, kimse kalmadı. Gelgit rica kabul etmez."}},"payout":{"kind":"do","set":[{"var":"paid","op":"max","value":0},{"var":"shift","op":"value","value":"closed"}],"to":"count"},"count":{"kind":"end","result":"paid","text":{"en":"You count {paid} on an upside-down bucket. {crates} crates stayed. Everyone pretends that is fine.","tr":"Ters çevrilmiş bir kovada {paid} sayıyorsun. {crates} koli kaldı. Herkes bunun sorun olmadığını söylüyor."}}}},{"format":"turnstate/1","kind":"dialogue","id":"guard-post","title":"Guard Post","notes":"Night city gate. Guards, gates, toggles, once-text and a loop the visits budget has to catch.","locales":["en","tr"],"defaultLocale":"en","vars":{"name":"Vex","gold":12,"hasKey":false,"bribed":false,"wanted":false,"entries":0,"inventory":["sealed letter","tinder"]},"budget":{"steps":60,"visits":3},"start":"halt","nodes":{"halt":{"kind":"say","speaker":"guard","variants":[{"en":"Halt, {name}. The gate closes at the third bell.","tr":"Dur, {name}. Kapı üçüncü çanda kapanır."},{"en":"You again. Third bell, {name}, and I mean it.","tr":"Yine sen. Üçüncü çan, {name}, ciddiyim."}],"set":[{"var":"entries","op":"add","value":1}],"to":"demand"},"demand":{"kind":"ask","prompt":{"en":"Pike tips at your throat. What do you show him?","tr":"Mızrak uçları boynunda. Ona ne gösteriyorsun?"},"choices":[{"id":"bribe","label":{"en":"Ten gold, quietly","tr":"Sessizce on altın"},"hint":{"en":"Costs 10 gold, once per night","tr":"Gece bir kez, 10 altın"},"when":{"all":[{"var":"gold","gte":10},{"not":{"flag":"bribed"}}]},"do":[{"var":"gold","op":"sub","value":10},{"var":"bribed","op":"value","value":true}],"to":"weigh"},{"id":"key","label":{"en":"The guild key","tr":"Lonana anahtarı"},"when":{"flag":"hasKey"},"to":"open"},{"id":"bluff","label":{"en":"Claim you live inside the wall","tr":"Surların içinde oturduğunu söyle"},"do":[{"var":"wanted","op":"toggle"}],"to":"bluffed"},{"id":"search","label":{"en":"Let him search the bag","tr":"Çantanı arat"},"when":{"var":"inventory","has":"sealed letter"},"do":[{"var":"inventory","op":"remove","value":"sealed letter"}],"to":"weigh"},{"id":"run","label":{"en":"Run for the alley","tr":"Sokağa kaç"},"to":"chase"}]},"bluffed":{"kind":"say","speaker":"guard","text":{"en":"He squints. Half a lie, half a face he knows.","tr":"Gözünü kısar. Yarısı yalan, yarısı tanıdık bir yüz."},"to":"weigh"},"weigh":{"kind":"gate","branches":[{"when":{"var":"wanted","eq":true},"to":"recognized"},{"when":{"var":"gold","lt":0},"to":"broke"}],"else":"waved"},"recognized":{"kind":"say","speaker":"guard","text":{"en":"\"{name},\" he says, and reaches for the bell rope.","tr":"\"{name},\" der ve çan ipine uzanır."},"to":"cells"},"broke":{"kind":"end","result":"debt","text":{"en":"You owe him now. The gate stays shut.","tr":"Artık ona borçlusun. Kapı kapalı kalır."}},"cells":{"kind":"end","result":"cells","set":[{"var":"gold","op":"value","value":0}],"text":{"en":"The bell rings once. That is enough.","tr":"Çan bir kez çalar. Bu yeter."}},"open":{"kind":"do","set":[{"var":"entries","op":"add","value":1},{"var":"inventory","op":"push","value":"gate receipt"}],"to":"waved"},"waved":{"kind":"say","speaker":"guard","text":{"en":"He lifts the pike. \"Go. Don't be loud.\"","tr":"Mızrağını kaldırır. \"Git. Ses çıkarma.\""},"to":"inside"},"inside":{"kind":"ask","prompt":{"en":"Inside the wall. The street forks in two.","tr":"Surların içinde. Yol ikiye ayrılıyor."},"choices":[{"id":"rumour","label":{"en":"Ask about the bells","tr":"Çanları sor"},"when":{"var":"entries","lte":1},"to":"rumour-line"},{"id":"market","label":{"en":"Walk down to the market","tr":"Pazara in"},"to":"market"},{"id":"leave","label":{"en":"Turn back out","tr":"Dışarı dön"},"to":"halt"}]},"rumour-line":{"kind":"say","speaker":"guard","text":{"en":"\"The third bell is for people like you.\"","tr":"\"Üçüncü çan senin gibiler için.\""},"to":"market"},"market":{"kind":"end","result":"inside","text":{"en":"Lanterns, wet stone, and a stall that already knows your name.","tr":"Fenerler, ıslak taş ve adını çoktan bilen bir tezgâh."}},"chase":{"kind":"say","speaker":"guard","text":{"en":"Boots behind you on the wet stone.","tr":"Arkanda ıslak taşta çizmalar."},"once":{"en":"He has caught you before.","tr":"Seni daha önce de yakalamıştı."},"to":"caught"},"caught":{"kind":"end","result":"caught","text":{"en":"The alley is a wall. He is not surprised.","tr":"Sokak bir duvarda bitiyor. Şaşırmıyor."}}}},{"format":"turnstate/1","kind":"machine","id":"inventory-menu","title":"Inventory Menu","notes":"UI stack machine: cursor movement is an internal transition (no exit/entry), a modal gates on the selected slot, and confirm is the only sink.","locales":["en","tr"],"defaultLocale":"en","vars":{"cursor":0,"slots":["torch","rope","rations","key"],"equipped":[],"weight":0,"dirty":false,"last":"none"},"budget":{"steps":80,"visits":6},"start":"closed","states":{"closed":{"on":[{"event":"open","to":"grid","do":[{"var":"last","op":"value","value":"grid"}]}]},"grid":{"entry":[{"var":"cursor","op":"max","value":0}],"always":[{"when":{"var":"cursor","gte":4},"to":"detail"}],"on":[{"event":"down","to":"grid","do":[{"var":"cursor","op":"add","value":1}]},{"event":"up","to":"grid","do":[{"var":"cursor","op":"sub","value":1}]},{"event":"clamp","to":"grid","do":[{"var":"cursor","op":"value","value":0}]},{"event":"examine","to":"detail"},{"event":"equip","to":"grid","when":{"list":"slots","has":"torch"},"do":[{"var":"equipped","op":"push","value":"torch"},{"var":"slots","op":"remove","value":"torch"},{"var":"weight","op":"add","value":2},{"var":"dirty","op":"toggle"}]},{"event":"close","to":"confirm","when":{"flag":"dirty"}},{"event":"close","to":"closed"}]},"detail":{"entry":[{"var":"last","op":"value","value":"detail"}],"always":[{"when":{"var":"cursor","lt":0},"to":"grid"}],"on":[{"event":"drop","to":"grid","do":[{"var":"weight","op":"sub","value":1}]},{"event":"back","to":"grid"},{"event":"close","to":"closed","when":{"not":{"flag":"dirty"}}}]},"confirm":{"entry":[{"var":"dirty","op":"value","value":false}],"on":[{"event":"yes","to":"saved"},{"event":"no","to":"grid"}]},"saved":{"entry":[{"var":"weight","op":"max","value":0},{"var":"last","op":"value","value":"saved"}]}}},{"format":"turnstate/1","kind":"machine","id":"lock-puzzle","title":"Lock Puzzle","notes":"Pickable lock: pins toggle, a stuck-pin chance can end it early, and the always rule reads the whole pin list at once. Two sinks, no way back from jammed.","locales":["en","tr"],"defaultLocale":"en","vars":{"pins":["down","down","down","down"],"up":0,"tension":1,"picks":3,"attempts":0,"status":"locked"},"budget":{"steps":70,"visits":5},"start":"feel","states":{"feel":{"entry":[{"var":"status","op":"value","value":"reading"}],"on":[{"event":"touch","to":"feel","do":[{"var":"up","op":"random","range":[0,2]}]},{"event":"pick","to":"set-pin","when":{"var":"picks","gt":0}}]},"set-pin":{"entry":[{"var":"attempts","op":"add","value":1}],"always":[{"when":{"var":"picks","lte":0},"to":"jammed"}],"on":[{"event":"lift","to":"set-pin","do":[{"var":"up","op":"add","value":1}]},{"event":"drop","to":"set-pin","do":[{"var":"up","op":"sub","value":1}]},{"event":"bind","to":"set-pin","do":[{"var":"pins","op":"push","value":"sticky"}]},{"event":"check","to":"shear","when":{"var":"up","gte":1}},{"event":"check","to":"feel"}]},"shear":{"entry":[{"var":"tension","op":"mul","value":2}],"always":[{"when":{"all":[{"var":"up","gte":4},{"var":"pins","has":"sticky"}]},"to":"jammed"},{"when":{"var":"up","gte":4},"to":"open"},{"when":{"chance":0.2},"to":"slipped"}],"on":[{"event":"reset","to":"feel","do":[{"var":"up","op":"value","value":0}]}]},"slipped":{"entry":[{"var":"picks","op":"sub","value":1}],"on":[{"event":"retry","to":"set-pin","when":{"var":"picks","gt":0}},{"event":"retry","to":"jammed"},{"event":"leave","to":"walked"}]},"open":{"entry":[{"var":"status","op":"value","value":"open"},{"var":"pins","op":"value","value":["up","up","up","up"]}]},"jammed":{"entry":[{"var":"status","op":"value","value":"jammed"}]},"walked":{"entry":[{"var":"status","op":"value","value":"left"}]}}},{"format":"turnstate/1","kind":"dialogue","id":"market-haggle","title":"Market Haggle","notes":"Shopkeeping: a mood roll, price arithmetic, stock that runs out, and a weighted steal.","locales":["en","tr"],"defaultLocale":"en","vars":{"gold":40,"price":24,"discount":1,"mood":"even","stock":3,"patience":3,"bought":[],"reputation":0,"stolen":null},"budget":{"steps":80,"visits":4},"start":"greet","nodes":{"greet":{"kind":"say","speaker":"haggler","text":{"en":"\"Twenty-four for the lamp. It survived the fire, so it has character.\"","tr":"\"Lamba yirmi dört. Yangından çıktı, yani karakteri var.\""},"set":[{"var":"mood","op":"random","from":["warm","even","cold"]},{"var":"price","op":"random","range":[20,28]}],"to":"offer"},"offer":{"kind":"ask","prompt":{"en":"She is watching your hands, not your face.","tr":"Yüzüne değil, ellerine bakıyor."},"choices":[{"id":"lowball","label":{"en":"Offer half","tr":"Yarısını teklif et"},"when":{"all":[{"var":"patience","gt":0},{"var":"mood","ne":"cold"}]},"do":[{"var":"patience","op":"sub","value":1},{"var":"discount","op":"mul","value":0.85},{"var":"price","op":"min","value":12}],"to":"counter"},{"id":"pay","label":{"en":"Pay the asking price","tr":"İstenen fiyatı öde"},"when":{"var":"gold","gte":24},"do":[{"var":"gold","op":"sub","value":24},{"var":"stock","op":"sub","value":1},{"var":"reputation","op":"add","value":1}],"to":"wrapped"},{"id":"walk","label":{"en":"Walk away","tr":"Uzaklaş"},"when":{"not":{"var":"reputation","gte":3}},"to":"called-back"},{"id":"steal","label":{"en":"Pocket the flint while she turns","tr":"O dönükken çırayı al"},"when":{"var":"mood","in":["even","cold"]},"do":[{"var":"stolen","op":"value","value":"flint"}],"to":"caught-or-not"}]},"counter":{"kind":"gate","branches":[{"when":{"var":"patience","lte":0},"to":"turned-off","do":[{"var":"mood","op":"value","value":"gone"}]},{"when":{"any":[{"var":"mood","eq":"warm"},{"chance":0.4}]},"to":"settled"},{"when":{"var":"discount","lt":0.7},"to":"turned-off"}],"else":"offer"},"settled":{"kind":"do","set":[{"var":"price","op":"mul","value":0.8},{"var":"price","op":"max","value":10},{"var":"gold","op":"sub","value":16},{"var":"stock","op":"sub","value":1},{"var":"bought","op":"push","value":"storm lamp"}],"to":"wrapped"},"caught-or-not":{"kind":"gate","branches":[{"when":{"chance":0.5},"to":"caught"}],"else":"gone"},"caught":{"kind":"end","result":"banned","set":[{"var":"reputation","op":"sub","value":2},{"var":"stolen","op":"value","value":null}],"text":{"en":"The flint is back on her cloth before you feel it go.","tr":"Çıra, sen gittiğini hissetmeden tezgâha döndü."}},"gone":{"kind":"end","result":"thief","set":[{"var":"bought","op":"push","value":"flint"}],"text":{"en":"You are two streets away before she notices.","tr":"Fark etmeden iki sokak ötedesindir."}},"turned-off":{"kind":"say","speaker":"haggler","text":{"en":"\"Come back when you have coin instead of opinions.\"","tr":"\"Parayla gel, fikirle değil.\""},"to":"leave"},"called-back":{"kind":"say","speaker":"haggler","once":{"en":"She does not look up this time.","tr":"Bu kez başını kaldırmıyor."},"text":{"en":"\"Eleven, and the wick is yours. Last word.\"","tr":"\"On bir, fitil de senin. Son söz.\""},"set":[{"var":"price","op":"value","value":11}],"to":"offer"},"wrapped":{"kind":"say","speaker":"haggler","text":{"en":"Paper around the glass, string around the paper.","tr":"Camın kâğıdı, kâğıdın ipi."},"to":"leave"},"leave":{"kind":"gate","branches":[{"when":{"var":"stock","lte":0},"to":"sold-out"},{"when":{"var":"gold","lt":5},"to":"flat"}],"else":"offer"},"sold-out":{"kind":"end","result":"sold-out","text":{"en":"Her cloth is empty and she is pleased about it.","tr":"Tezgâhı boşalmış, memnun."}},"flat":{"kind":"end","result":"broke","text":{"en":"You count the same coins twice, then you stop.","tr":"Aynı paraları iki kez sayar, sonra vazgeçersin."}}}},{"format":"turnstate/1","kind":"machine","id":"patrol-guard","title":"Patrol Guard","notes":"Wall patrol AI: entry/exit effects, guarded transitions, internal transitions with no target, and an always rule the torch runs into.","locales":["en","tr"],"defaultLocale":"en","vars":{"alert":0,"torch":3,"posts":0,"seen":[],"escape":"unknown"},"budget":{"steps":60,"visits":5},"start":"rest","states":{"rest":{"entry":[{"var":"alert","op":"value","value":0}],"on":[{"event":"noise","to":"walk","do":[{"var":"alert","op":"add","value":1}]},{"event":"relief","to":"relieved"}]},"walk":{"entry":[{"var":"posts","op":"add","value":1}],"exit":[{"var":"torch","op":"sub","value":1}],"always":[{"when":{"var":"torch","lte":0},"to":"lamp-out"}],"on":[{"event":"reach-post","to":"look"},{"event":"noise","do":[{"var":"alert","op":"add","value":1}],"when":{"var":"alert","lt":2}},{"event":"noise","to":"challenge","when":{"var":"alert","gte":2}},{"event":"sight","to":"challenge","do":[{"var":"seen","op":"push","value":"figure"}]}]},"look":{"entry":[{"var":"alert","op":"add","value":1}],"on":[{"event":"quiet","to":"rest","when":{"var":"alert","lte":2}},{"event":"quiet","to":"walk","do":[{"var":"alert","op":"max","value":1}]},{"event":"sight","to":"challenge"},{"event":"whistle","to":"walk","do":[{"var":"alert","op":"mul","value":2}]}]},"challenge":{"entry":[{"var":"alert","op":"value","value":3}],"on":[{"event":"comply","to":"hold"},{"event":"bolt","to":"pursue"},{"event":"dark","to":"lamp-out"}]},"pursue":{"exit":[{"var":"posts","op":"add","value":1}],"always":[{"when":{"chance":0.25},"to":"lost-sight"}],"on":[{"event":"catch","to":"hold","do":[{"var":"seen","op":"push","value":"caught"}]},{"event":"stumble","to":"lamp-out"}]},"lost-sight":{"entry":[{"var":"escape","op":"value","value":"away"}],"on":[{"event":"return","to":"walk","do":[{"var":"alert","op":"sub","value":1}]}]},"hold":{"entry":[{"var":"escape","op":"value","value":"held"}],"on":[{"event":"release","to":"rest","when":{"var":"alert","gte":3}}]},"relieved":{"entry":[{"var":"alert","op":"value","value":0}]},"lamp-out":{"entry":[{"var":"torch","op":"value","value":0},{"var":"escape","op":"value","value":"dark"}]}}},{"format":"turnstate/1","kind":"dialogue","id":"quest-board","title":"Quest Board","notes":"Contract desk: take, refuse, and a job roll that cannot be rerolled once ink is dry.","locales":["en","tr"],"defaultLocale":"en","vars":{"hall":"board","offers":[],"taken":[],"coin":8,"standing":1,"clerk":"idle","ink":false,"job":null},"budget":{"steps":60,"visits":6},"start":"board","nodes":{"board":{"kind":"say","speaker":"narrator","text":{"en":"Four nails, three scraps of paper, one of them wet.","tr":"Dört çivi, üç kâğıt parçası, biri ıslak."},"set":[{"var":"offers","op":"value","value":["rat counts","well rope","escort to the mill"]},{"var":"clerk","op":"random","from":["idle","busy","drunk"]}],"to":"desk"},"desk":{"kind":"ask","prompt":{"en":"The clerk is waiting to be interrupted.","tr":"Katip bölünmeyi bekliyor."},"choices":[{"id":"take","label":{"en":"Take the top job","tr":"Üstteki işi al"},"when":{"all":[{"var":"job","eq":null},{"not":{"flag":"ink"}}]},"to":"roll"},{"id":"ask","label":{"en":"Ask what the mill job actually is","tr":"Değirmen işinin aslında ne olduğunu sor"},"when":{"var":"clerk","in":["idle","busy"]},"to":"mill-truth"},{"id":"bribe","label":{"en":"Slip the clerk two coin for the good one","tr":"İyi iş için katibe iki altın sıkıştır"},"when":{"all":[{"var":"coin","gte":2},{"var":"standing","gte":1}]},"do":[{"var":"coin","op":"sub","value":2},{"var":"standing","op":"mul","value":1.5}],"to":"greased"},{"id":"refuse","label":{"en":"Refuse the whole board","tr":"Tüm panoyu reddet"},"when":{"not":{"flag":"ink"}},"to":"empty-handed"},{"id":"leave","label":{"en":"Leave the hall","tr":"Salonu terk et"},"to":"out"}]},"roll":{"kind":"do","set":[{"var":"job","op":"random","from":["rat counts","well rope","escort to the mill"]},{"var":"ink","op":"value","value":true},{"var":"offers","op":"remove","value":"well rope"}],"to":"contract"},"contract":{"kind":"gate","branches":[{"when":{"var":"job","eq":"escort to the mill"},"to":"mill-truth"},{"when":{"var":"standing","gte":2},"to":"advance"}],"else":"signed"},"mill-truth":{"kind":"say","speaker":"clerk","once":{"en":"He lowers his voice, which in this hall means everyone leans in.","tr":"Sesini alçaltıyor; bu salonda herkesin yaklaştığı anlamına geliyor."},"text":{"en":"\"Escort. Some nights it is grain. Some nights it is not.\"","tr":"\"Refakat. Bazı geceler tahıl. Bazı geceler değil.\""},"to":"desk"},"greased":{"kind":"say","speaker":"clerk","text":{"en":"He swaps the wet scrap for a dry one without looking. That is the whole service.","tr":"Islak kâğıdı bakmadan kurusuyla değiştiriyor. Hizmetin tamamı bu."},"set":[{"var":"standing","op":"max","value":1}],"to":"roll"},"advance":{"kind":"do","set":[{"var":"coin","op":"add","value":6},{"var":"taken","op":"push","value":"paid early"}],"to":"signed"},"signed":{"kind":"end","result":"contracted","set":[{"var":"taken","op":"push","value":"{job}"}],"text":{"en":"Your mark goes on the dry paper. The clerk files the wet one, which is its own kind of policy.","tr":"İşaretin kuru kâğıda gidiyor. Katip ıslak olanı dosyalıyor, bu kendi başına bir politika."}},"empty-handed":{"kind":"end","result":"refused","set":[{"var":"standing","op":"sub","value":1}],"text":{"en":"Refusing is also a job here. Nobody pays for it.","tr":"Reddetmek de burada bir iş. Kimse bunun için ödeme yapmıyor."}},"out":{"kind":"end","result":"walked","text":{"en":"Rain outside, rain on the paper inside. Same price either way.","tr":"Dışarıda yağmur, içeride kâğıdın üstünde yağmur. İkisinin de fiyatı aynı."}}}},{"format":"turnstate/1","kind":"dialogue","id":"ruin-door","title":"Ruin Door","notes":"A puzzle gate: three sigils, an inventory check, a visited counter, and a door that remembers what you carried in.","locales":["en","tr"],"defaultLocale":"en","vars":{"bag":["chalk","iron key"],"sigils":[],"light":2,"read":false,"tries":0,"door":"shut"},"budget":{"steps":60,"visits":8},"start":"threshold","nodes":{"threshold":{"kind":"say","speaker":"narrator","text":{"en":"Three hollows in the lintel. Rain got in here once and left lines in the stone.","tr":"Kemer taşınde üç oyuk. Yağmur bir girmiş, taşta iz bırakmış."},"to":"wall"},"wall":{"kind":"ask","prompt":{"en":"The door has no handle. The wall has options.","tr":"Kapının kolu yok. Duvarın seçenekleri var."},"choices":[{"id":"chalk","label":{"en":"Copy the first sigil in chalk","tr":"Birinci işareti tebeşirle al"},"when":{"all":[{"list":"bag","has":"chalk"},{"not":{"list":"sigils","has":"chalk"}}]},"do":[{"var":"sigils","op":"push","value":"chalk"},{"var":"light","op":"sub","value":1}],"to":"wall"},{"id":"key","label":{"en":"Fit the iron key in the hollow","tr":"Demir anahtarı oyuğa sok"},"hint":{"en":"Consumes the key","tr":"Anahtarı tüketir"},"when":{"list":"bag","has":"iron key"},"do":[{"var":"bag","op":"remove","value":"iron key"},{"var":"sigils","op":"push","value":"iron"},{"var":"light","op":"sub","value":1}],"to":"wall"},{"id":"inscribe","label":{"en":"Cut the third sigil with a nail","tr":"Üçüncü işareti tırnakla kazı"},"when":{"var":"read","eq":true},"hint":{"en":"Needs the rubbing read first","tr":"Önce kalıbı okumak gerekir"},"do":[{"var":"sigils","op":"push","value":"nail"},{"var":"light","op":"sub","value":1}],"to":"wall"},{"id":"rubbing","label":{"en":"Read the rubbing by lamp-light","tr":"Kalıbı lamba ışığında oku"},"when":{"all":[{"var":"light","gt":0},{"var":"read","ne":true}]},"do":[{"var":"read","op":"value","value":true}],"to":"rubbing-line"},{"id":"knock","label":{"en":"Knock on the door like it answers","tr":"Kapıya, cevap verir gibi vur"},"to":"knock-line"},{"id":"try","label":{"en":"Push the door with everything","tr":"Kapıya tüm gücünle yaslan"},"to":"attempt"}]},"rubbing-line":{"kind":"say","speaker":"narrator","variants":[{"en":"The third mark is not a word. It is a counting scratch, made by someone in a hurry.","tr":"Üçüncü işaret bir sözcük değil. Aceleyle yapılmış bir sayım çiziği."},{"en":"You have read this rubbing already. The scratch still means nothing kind.","tr":"Bu kalıbı zaten okudun. Çizik yine iyi bir şey ifade etmiyor."}],"to":"wall"},"knock-line":{"kind":"say","speaker":"narrator","once":{"en":"Something knocks back, one beat late.","tr":"Bir şey, bir vuruş gecikmeyle karşılık veriyor."},"text":{"en":"The stone does not answer. The hillside does.","tr":"Taş cevap vermiyor. Tepenin yamacı veriyor."},"to":"wall"},"attempt":{"kind":"do","set":[{"var":"tries","op":"add","value":1}],"to":"attempt-check"},"attempt-check":{"kind":"gate","branches":[{"when":{"var":"sigils","has":"chalk"},"to":"half-open"}],"else":"shaken"},"shaken":{"kind":"say","speaker":"narrator","text":{"en":"Dust from the lintel. You have used {tries} of your patience already.","tr":"Kemer taşından toz döküldü. Sabrının {tries} birimini şimdiden harcadın."},"set":[{"var":"light","op":"sub","value":1}],"to":"dark-or-wall"},"dark-or-wall":{"kind":"gate","branches":[{"when":{"var":"light","lte":0},"to":"dark"}],"else":"wall"},"half-open":{"kind":"gate","branches":[{"when":{"all":[{"list":"sigils","has":"iron"},{"list":"sigils","has":"nail"}]},"to":"opened"}],"else":"only-one"},"only-one":{"kind":"say","speaker":"narrator","text":{"en":"The door moves a hand-width and stops, annoyed. Two hollows are still empty.","tr":"Kapı bir el genişliğinde açılıp duruyor, içerlemiş. İki oyuk hâlâ boş."},"set":[{"var":"door","op":"value","value":"ajar"}],"to":"wall"},"opened":{"kind":"end","result":"opened","set":[{"var":"door","op":"value","value":"open"}],"text":{"en":"It goes up on air, not on hinges. Cold comes out to meet the lamp.","tr":"Menteşeyle değil, havayla yukarı kalkıyor. Dışarıya soğuk çıkıp lambayı karşılıyor."}},"dark":{"kind":"end","result":"lamp-out","text":{"en":"The lamp gives one more honest flicker and then it is a wick in oil.","tr":"Lamba bir kez daha dürüstçe titriyor, sonra yağda bir fitil."}}}}];
+var MEAS = {"slug":"turnstate-12","title":"TURNSTATE 12","graphs":[{"id":"boss-phases","file":"boss-phases.json","kind":"machine","bytes":2809,"graphDigest":"0d01d05d9d9c2903","nodes":6,"edges":15,"reachable":6,"unreachable":[],"terminals":["lost","won"],"deadEnds":[],"cycles":[["phase-three"],["phase-two"],["phase-one"],["opening"]],"largestCycle":1,"maxHops":4,"longestPath":null,"acyclic":false,"branchMax":5,"branchAvg":3.75,"choices":0,"guards":4,"effects":20,"textBlocks":0,"budget":{"steps":120,"visits":6},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":26},{"id":"campfire-night","file":"campfire-night.json","kind":"machine","bytes":3194,"graphDigest":"428b65ed44aec6e5","nodes":8,"edges":18,"reachable":8,"unreachable":[],"terminals":["morning"],"deadEnds":[],"cycles":[["coals","fire-up","gather","night"],["dusk"]],"largestCycle":4,"maxHops":4,"longestPath":null,"acyclic":false,"branchMax":5,"branchAvg":2.5714,"choices":0,"guards":10,"effects":18,"textBlocks":0,"budget":{"steps":90,"visits":5},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":31},{"id":"cutscene-seq","file":"cutscene-seq.json","kind":"machine","bytes":3237,"graphDigest":"c2f27757518f4ee7","nodes":7,"edges":17,"reachable":7,"unreachable":[],"terminals":["cut-short"],"deadEnds":[],"cycles":[["fade-in","fade-out","interrupted","line-one","line-three","line-two"]],"largestCycle":6,"maxHops":4,"longestPath":null,"acyclic":false,"branchMax":4,"branchAvg":2.8333,"choices":0,"guards":6,"effects":21,"textBlocks":0,"budget":{"steps":50,"visits":4},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":29},{"id":"first-night","file":"first-night.json","kind":"dialogue","bytes":5426,"graphDigest":"46fb6bc0e3f15f92","nodes":10,"edges":15,"reachable":10,"unreachable":[],"terminals":["cold-side","morning","silence"],"deadEnds":[],"cycles":[["called","kettle-line","room","scar-line"]],"largestCycle":4,"maxHops":3,"longestPath":null,"acyclic":false,"branchMax":6,"branchAvg":2.1429,"choices":6,"guards":8,"effects":12,"textBlocks":18,"budget":{"steps":70,"visits":6},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":30},{"id":"foreman-shift","file":"foreman-shift.json","kind":"dialogue","bytes":4543,"graphDigest":"9f6cfa424f86d3f2","nodes":8,"edges":13,"reachable":8,"unreachable":[],"terminals":["count","no-hands"],"deadEnds":[],"cycles":[["floor","hurt","risk","tally"]],"largestCycle":4,"maxHops":3,"longestPath":null,"acyclic":false,"branchMax":5,"branchAvg":2.1667,"choices":5,"guards":8,"effects":16,"textBlocks":11,"budget":{"steps":40,"visits":4},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":26},{"id":"guard-post","file":"guard-post.json","kind":"dialogue","bytes":5511,"graphDigest":"3acb28ece4787aa8","nodes":14,"edges":18,"reachable":14,"unreachable":[],"terminals":["broke","caught","cells","market"],"deadEnds":[],"cycles":[["bluffed","demand","halt","inside","open","waved","weigh"]],"largestCycle":7,"maxHops":5,"longestPath":null,"acyclic":false,"branchMax":5,"branchAvg":1.8,"choices":8,"guards":6,"effects":8,"textBlocks":23,"budget":{"steps":60,"visits":3},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":37},{"id":"inventory-menu","file":"inventory-menu.json","kind":"machine","bytes":2439,"graphDigest":"90f8d82acd292024","nodes":5,"edges":15,"reachable":5,"unreachable":[],"terminals":["saved"],"deadEnds":[],"cycles":[["closed","confirm","detail","grid"]],"largestCycle":4,"maxHops":3,"longestPath":null,"acyclic":false,"branchMax":8,"branchAvg":3.75,"choices":0,"guards":5,"effects":14,"textBlocks":0,"budget":{"steps":80,"visits":6},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":25},{"id":"lock-puzzle","file":"lock-puzzle.json","kind":"machine","bytes":2554,"graphDigest":"1ef68c1a52b01600","nodes":7,"edges":15,"reachable":7,"unreachable":[],"terminals":["jammed","open","walked"],"deadEnds":[],"cycles":[["feel","set-pin","shear","slipped"]],"largestCycle":4,"maxHops":4,"longestPath":null,"acyclic":false,"branchMax":6,"branchAvg":3.75,"choices":0,"guards":7,"effects":13,"textBlocks":0,"budget":{"steps":70,"visits":5},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":27},{"id":"market-haggle","file":"market-haggle.json","kind":"dialogue","bytes":5448,"graphDigest":"c8b2d276ddd7d588","nodes":13,"edges":18,"reachable":13,"unreachable":[],"terminals":["caught","flat","gone","sold-out"],"deadEnds":[],"cycles":[["called-back","counter","leave","offer","settled","turned-off","wrapped"]],"largestCycle":7,"maxHops":4,"longestPath":null,"acyclic":false,"branchMax":4,"branchAvg":2,"choices":4,"guards":10,"effects":19,"textBlocks":14,"budget":{"steps":80,"visits":4},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":36},{"id":"patrol-guard","file":"patrol-guard.json","kind":"machine","bytes":2987,"graphDigest":"e65e149587790665","nodes":9,"edges":18,"reachable":9,"unreachable":[],"terminals":["lamp-out","relieved"],"deadEnds":[],"cycles":[["challenge","hold","look","lost-sight","pursue","rest","walk"]],"largestCycle":7,"maxHops":4,"longestPath":null,"acyclic":false,"branchMax":4,"branchAvg":2.5714,"choices":0,"guards":6,"effects":18,"textBlocks":0,"budget":{"steps":60,"visits":5},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":32},{"id":"quest-board","file":"quest-board.json","kind":"dialogue","bytes":6455,"graphDigest":"c30e6bd27186318e","nodes":10,"edges":13,"reachable":10,"unreachable":[],"terminals":["empty-handed","out","signed"],"deadEnds":[],"cycles":[["contract","desk","greased","mill-truth","roll"]],"largestCycle":5,"maxHops":4,"longestPath":null,"acyclic":false,"branchMax":5,"branchAvg":1.8571,"choices":5,"guards":6,"effects":12,"textBlocks":13,"budget":{"steps":60,"visits":6},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":28},{"id":"ruin-door","file":"ruin-door.json","kind":"dialogue","bytes":5822,"graphDigest":"fe91c7cf0593d117","nodes":12,"edges":18,"reachable":12,"unreachable":[],"terminals":["dark","opened"],"deadEnds":[],"cycles":[["attempt","attempt-check","dark-or-wall","half-open","knock-line","only-one","rubbing-line","shaken","wall"]],"largestCycle":9,"maxHops":6,"longestPath":null,"acyclic":false,"branchMax":6,"branchAvg":1.8,"choices":6,"guards":7,"effects":12,"textBlocks":18,"budget":{"steps":60,"visits":8},"locales":["en","tr"],"errors":0,"warnings":["graph.cycle"],"dotLines":35}],"totals":{"library":{"version":"1.2.0","format":"turnstate/1","exports":27,"errorCodes":49},"graphs":12,"nodes":109,"edges":193,"effects":183,"guards":83,"textBlocks":97,"dialogue":6,"machine":6},"reject":[{"name":"format","ok":false,"code":"spec.format","path":"$.format"},{"name":"kind","ok":false,"code":"spec.kind","path":"$.kind"},{"name":"no start","ok":false,"code":"spec.start","path":"$.start"},{"name":"bad node kind","ok":false,"code":"node.kind","path":"$.nodes.a.kind"},{"name":"missing target","ok":false,"code":"node.target","path":"$.nodes.a.to"},{"name":"unknown cond op","ok":false,"code":"cond.op","path":"$.nodes.a.when.xor"},{"name":"undeclared var write","ok":false,"code":"effect.var","path":"$.nodes.a.set[0].var"},{"name":"gate without else","ok":false,"code":"node.gate-branches","path":"$.nodes.a.else"},{"name":"machine dead target","ok":false,"code":"machine.target","path":"$.states.a.on[0].to"}],"rng":[{"seed":0,"seedType":"number","uint32":[1541420728,454851044,2900350524,3942498910,436270539,1292797714,107332754,2003106812],"float01":["0.433126145275","0.547489990247","0.509718392510","0.307105059968","0.898383548250"],"int":[-2,-4,-3,-3,4,-3],"pick":["d","c","c","c","d","a"],"weighted":["heavy","mid","mid","heavy","heavy","heavy"],"shuffle":[8,5,4,3,2,7,6,1],"stateAfter":3534459927,"bool":[true,true,false,false,true,true,true,true,true,false,false,true],"chance":[true,true,false,false,true,true,true,true,true,false,false,true]},{"seed":1,"seedType":"number","uint32":[2693262067,11749833,2265367787,4213581821,4159151403,1207330352,2632122864,3095568220],"float01":["0.425796952099","0.994822945679","0.455271127168","0.488788317423","0.138933583396"],"int":[-1,-3,-4,0,-5,-1],"pick":["a","d","b","d","d","b"],"weighted":["heavy","mid","mid","heavy","heavy","heavy"],"shuffle":[3,5,6,8,2,1,4,7],"stateAfter":880024159,"bool":[false,true,false,false,false,true,false,false,true,false,true,true],"chance":[false,true,false,false,false,true,false,false,true,false,true,true]},{"seed":7,"seedType":"number","uint32":[50271532,266108690,4195786334,3002305430,2239590375,1741702388,2002453909,1030470827],"float01":["0.553325603949","0.729822089896","0.257815561024","0.155948363943","0.764089886565"],"int":[0,-3,-1,-2,0,-2],"pick":["a","a","a","a","d","a"],"weighted":["mid","heavy","heavy","light","heavy","heavy"],"shuffle":[2,8,1,7,6,3,4,5],"stateAfter":880024165,"bool":[true,true,false,false,false,true,true,true,false,false,true,true],"chance":[true,true,false,false,false,true,true,true,false,false,true,true]},{"seed":42,"seedType":"number","uint32":[2581720956,1925393290,3661312704,2876485805,750819978,2261697747,1173505300,2683257857],"float01":["0.865474648308","0.472317055101","0.249923734227","0.882058833493","0.745737564983"],"int":[-2,-3,0,2,1,-5],"pick":["c","a","a","a","a","b"],"weighted":["light","mid","heavy","heavy","light","mid"],"shuffle":[6,3,5,7,1,8,2,4],"stateAfter":880024200,"bool":[false,true,false,false,true,false,true,false,false,true,true,false],"chance":[false,true,false,false,true,false,true,false,false,true,true,false]},{"seed":1337,"seedType":"number","uint32":[792042790,815997621,3480950701,2764880138,1850162886,1636579666,2261569356,2356160527],"float01":["0.544004968135","0.543623531703","0.660543757258","0.190693758894","0.455128701869"],"int":[-1,-3,3,1,5,1],"pick":["d","c","c","c","c","c"],"weighted":["heavy","heavy","mid","light","heavy","mid"],"shuffle":[5,3,1,2,4,8,6,7],"stateAfter":880025495,"bool":[true,true,false,false,true,true,false,false,false,false,false,true],"chance":[true,true,false,false,true,true,false,false,false,false,false,true]},{"seed":4294967295,"seedType":"number","uint32":[3850105811,813802916,3073704848,4054706436,3630262831,2315588663,2922715533,2042566601],"float01":["0.135857739253","0.988444597693","0.871467451798","0.189348458778","0.343686634675"],"int":[3,0,3,5,-4,-4],"pick":["c","c","b","c","a","b"],"weighted":["light","heavy","mid","mid","light","mid"],"shuffle":[8,4,2,6,7,5,1,3],"stateAfter":880024157,"bool":[false,true,false,false,false,false,false,true,true,false,false,true],"chance":[false,true,false,false,false,false,false,true,true,false,false,true]},{"seed":"lamp","seedType":"string","uint32":[1759900994,347958700,2492443003,516847226,245129466,1035010669,4266181816,144264000],"float01":["0.745054798899","0.502151483670","0.159625607077","0.753870744491","0.659187234472"],"int":[-4,-2,-4,5,-4,4],"pick":["d","c","b","b","c","a"],"weighted":["mid","mid","mid","heavy","heavy","mid"],"shuffle":[1,5,2,3,4,6,7,8],"stateAfter":577764923,"bool":[true,true,false,true,true,true,false,true,false,false,true,false],"chance":[true,true,false,true,true,true,false,true,false,false,true,false]},{"seed":"turnstate-12","seedType":"string","uint32":[2147305241,1741994984,4154851758,2872214001,778997854,1886939818,2035873404,2192545743],"float01":["0.167553246953","0.485986757092","0.223920562537","0.781757212011","0.708814555546"],"int":[1,-2,0,3,-4,-3],"pick":["d","c","b","d","a","d"],"weighted":["heavy","heavy","light","heavy","heavy","mid"],"shuffle":[5,8,3,4,7,6,1,2],"stateAfter":2589769475,"bool":[true,true,false,false,true,true,true,false,true,true,true,false],"chance":[true,true,false,false,true,true,true,false,true,true,true,false]},{"seed":"","seedType":"string","uint32":[2625274932,2119670693,3324411561,1770755366,3488654967,245707362,3933777375,831505780],"float01":["0.879572219448","0.550607062643","0.444381359033","0.252700164448","0.215367056662"],"int":[0,-2,1,5,1,5],"pick":["d","a","c","a","c","a"],"weighted":["light","light","heavy","heavy","heavy","light"],"shuffle":[6,1,5,3,7,2,8,4],"stateAfter":3046160419,"bool":[false,true,false,true,false,true,false,true,false,false,true,true],"chance":[false,true,false,true,false,true,false,true,false,false,true,true]},{"seed":"üç","seedType":"string","uint32":[994386672,1015434980,2874220374,1996396920,1874949600,1798280640,792128277,108107558],"float01":["0.231078760000","0.938189222943","0.646021186840","0.485987936147","0.474351076176"],"int":[1,-2,4,1,4,-2],"pick":["b","d","c","a","c","a"],"weighted":["heavy","mid","mid","heavy","heavy","mid"],"shuffle":[1,5,3,2,8,4,6,7],"stateAfter":390120593,"bool":[true,true,false,true,true,true,true,true,true,false,false,true],"chance":[true,true,false,true,true,true,true,true,true,false,false,true]}],"facts":[["graphs",12],["nodes",109],["edges",193],["guards",83],["effects",183],["text blocks",97],["exports",27],["error codes",49],["unit tests",110],["gate checks",872],["dependencies",0]],"support":{"blurb":{"en":"The pack is paid because the graphs, the suite and the gate are the work: $4, and every number quoted here is measured off the shipped bytes, so you can read the proof before you spend it. This file itself is the whole demo -- open it with no server and it runs.","tr":"Paket ücretli çünkü grafikler, test suiti ve kapı işin kendisi: $4. Burada alıntılanan her sayı paketlenen baytlardan ölçülüyor; kanıtı harcamadan önce okuyabilirsiniz. Bu dosyanın kendisi demonun tamamı — sunucusuz açın, koşsun."},"buy":"https://engincanklmci.itch.io/turnstate-12","price":4,"extra":["872 Python kontrolü","110 node testi","0 bağımlılık","ticari kullanım licansı"]},"version":"1.2.0","format":"turnstate/1","library":{"bytes":77839,"exports":27,"names":["COMPARATORS","CONDITION_OPS","EFFECT_OPS","ERR","ERROR_CODES","FORMAT","GRAPH_KINDS","NODE_KINDS","SCHEMA","analyze","applyEffects","canonical","createDialogue","createMachine","deepEqual","digest","escapeHTML","evaluate","extend","interpolate","replay","resolveText","rng","save","toDot","validate","version"],"files":12},"runs":[{"id":"guard-post","seed":3,"locale":"en","trace":"59a66287aebcb095","replay":"59a66287aebcb095","match":true,"stable":true,"journal":9,"end":"inside","kind":"dialogue"},{"id":"guard-post","seed":3,"locale":"tr","trace":"59a66287aebcb095","replay":"59a66287aebcb095","match":true,"stable":true,"journal":9,"end":"inside","kind":"dialogue"},{"id":"guard-post","seed":91,"locale":"en","trace":"1d59265963072d2d","replay":"1d59265963072d2d","match":true,"stable":true,"journal":9,"end":"recognized","kind":"dialogue"},{"id":"market-haggle","seed":12,"locale":"en","trace":"51fd07fcbb97bef6","replay":"51fd07fcbb97bef6","match":true,"stable":true,"journal":4,"end":"offer","kind":"dialogue"},{"id":"market-haggle","seed":5,"locale":"tr","trace":"e146d7646bbf9704","replay":"e146d7646bbf9704","match":true,"stable":true,"journal":4,"end":"offer","kind":"dialogue"},{"id":"ruin-door","seed":21,"locale":"en","trace":"2880e24e00519200","replay":"2880e24e00519200","match":true,"stable":true,"journal":8,"end":"rubbing-line","kind":"dialogue"},{"id":"first-night","seed":4,"locale":"en","trace":"8c197db0ec6e45d0","replay":"8c197db0ec6e45d0","match":true,"stable":true,"journal":8,"end":"room","kind":"dialogue"},{"id":"quest-board","seed":8,"locale":"tr","trace":"7e696746d03d8f16","replay":"7e696746d03d8f16","match":true,"stable":true,"journal":8,"end":"signed","kind":"dialogue"},{"id":"foreman-shift","seed":33,"locale":"en","trace":"60c7f63dbe4ca68f","replay":"60c7f63dbe4ca68f","match":true,"stable":true,"journal":7,"end":"floor","kind":"dialogue"},{"id":"patrol-guard","seed":2,"locale":"en","trace":"ea61ac609f5c5b72","replay":"ea61ac609f5c5b72","match":true,"stable":true,"journal":6,"end":"hold","kind":"machine"},{"id":"boss-phases","seed":6,"locale":"en","trace":"c2df9d8549c8c8b3","replay":"c2df9d8549c8c8b3","match":true,"stable":true,"journal":8,"end":"phase-two","kind":"machine"},{"id":"campfire-night","seed":17,"locale":"en","trace":"7a2edd815eb5550d","replay":"7a2edd815eb5550d","match":true,"stable":true,"journal":7,"end":"morning","kind":"machine"},{"id":"inventory-menu","seed":9,"locale":"en","trace":"5285852b8e4f80b1","replay":"5285852b8e4f80b1","match":true,"stable":true,"journal":7,"end":"saved","kind":"machine"},{"id":"cutscene-seq","seed":4,"locale":"en","trace":"135bc3a993e1b93b","replay":"135bc3a993e1b93b","match":true,"stable":true,"journal":6,"end":"fade-in","kind":"machine"},{"id":"lock-puzzle","seed":28,"locale":"en","trace":"2188479df07cbf89","replay":"2188479df07cbf89","match":true,"stable":true,"journal":6,"end":"feel","kind":"machine"}],"gate":{"checks":872,"pass":872,"fail":0,"sections":[["files:","20","20"],["canonical:","57","57"],["rng:","112","112"],["analyze:","338","338"],["reject:","49","49"],["runs:","184","184"],["coverage:","55","55"],["hygiene:","57","57"]],"lines":11},"digest":{"canonical":["4c008c41364af775","d1769d9741c1db27","a1730bdbef06a7c3","ba9134fca697c95e","898ab5bcb60a8e1e","0ae4d7e90db2da17"],"strings":["811c9dc501000193","84ecf4cb729f31c1","a0e802869c4c0790","bf6da90414a77c26","3f5871927796a1d0","c4113287e664cb99"]},"coverage":{"kinds":{"say":25,"ask":7,"do":6,"gate":11,"end":18},"effectOps":{"value":24,"add":26,"sub":29,"mul":5,"push":19,"remove":4,"toggle":2,"min":1,"max":6,"random":6},"conditionOps":{"all":11,"any":2,"not":11,"var":69,"flag":8,"visited":2,"list":10,"const":1,"chance":6},"comparators":{"eq":7,"ne":2,"lt":7,"lte":18,"gt":6,"gte":26,"in":2,"has":13},"nodeKeys":{"entry":38,"on":32,"always":17,"exit":3,"kind":67,"speaker":25,"text":40,"set":26,"to":31,"prompt":7,"choices":7,"once":5,"variants":3,"branches":11,"else":11,"result":18},"unused":[],"graphs":12}};
+</script>
+<script>
+(function () {
+  'use strict';
+  var TS = window.TurnState || TurnState;
+  var byId = {};
+  GRAPHS.forEach(function (g) { byId[g.id] = g; });
+  var rowsById = {};
+  MEAS.graphs.forEach(function (r) { rowsById[r.id] = r; });
+
+  var STR = {
+    en: {
+      sub: 'A dependency-free runtime for JSON-defined dialogue graphs and finite-state machines: ' +
+        'validate a graph, walk it, save the exact session, replay it from its journal and get the ' +
+        'same digest back. This page is the demo — one file, no network, and the library runs it ' +
+        'from the bytes inside it.',
+      reset: 'New run', md: 'Dialogue graphs', mm: 'Machine graphs',
+      insp: 'Session inspector', vars: 'vars', jour: 'journal', bench: 'Determinism bench',
+      benchNote: 'Every digest here is recomputed on each click from the live session. Replay feeds ' +
+        'the journal of this run into a fresh session; save/restore round-trips the canonical snapshot.',
+      spec: 'The 12 shipped graphs, measured by the library itself',
+      specNote: 'Nodes, edges, cycles, guards and digests come from meta/analysis.json, which ' +
+        'tools/measure.js writes by calling the library; verify.py re-derives them in Python.',
+      rej: 'Rejected specs — one exact error code each',
+      rejNote: 'A malformed graph never half-loads: validate() names the code and the JSON pointer.',
+      rng: 'Random stream — first five uint32 draws per seed',
+      rngNote: 'mulberry32, 32-bit state, reproducible in any language; the same vectors are in meta/rng.json.',
+      choices: 'Choices', events: 'Events', advance: 'Continue', over: 'This run has ended.',
+      trace: 'trace', replay: 'replay from journal', sround: 'save → restore → save',
+      match: 'identical', differ: 'differs', thrown: 'Thrown, by design:',
+      pay: 'Free to try, paid to own', donate: 'Buy the pack', demo: 'What is in the download',
+      fl: { graphs: 'graphs', nodes: 'nodes', edges: 'edges', guards: 'guards', effects: 'effects',
+        'text blocks': 'text blocks', exports: 'exports', 'error codes': 'error codes',
+        'unit tests': 'unit tests', 'gate checks': 'gate checks', dependencies: 'dependencies' },
+      foot: 'One-person studio, agent-assisted pipeline: the runtime and the graphs were drafted by a ' +
+        'coding agent under the owner&rsquo;s direction, and every number here was measured afterwards ' +
+        'by local Python and Node scripts. Nothing on this page reaches the network.'
+    },
+    tr: {
+      sub: 'JSON ile tanımlanmış diyalog grafikleri ve sonlu durum makineleri için bağımlılıksız bir ' +
+        'çalıştırıcı: grafiği doğrula, yürüt, oturumu birebir kaydet, günlüğünden yeniden oynat ve ' +
+        'aynı digesti al. Bu sayfa demodur — tek dosya, ağ yok; kütüphane sayfada kendi baytlarıyla koşar.',
+      reset: 'Yeni koşu', md: 'Diyalog grafikleri', mm: 'Durum makineleri',
+      insp: 'Oturum denetçisi', vars: 'değişkenler', jour: 'günlük', bench: 'Determinizm tezgâhı',
+      benchNote: 'Buradaki her digest her tıklamada canlı oturumdan yeniden hesaplanır. Replay bu koşunun ' +
+        'günlüğünü yeni bir oturuma verir; save/restore kanonik anlık görüntüyü gidip gelir.',
+      spec: 'Paketteki 12 grafik, kütüphanenin kendi ölçümüyle',
+      specNote: 'Düğümler, kenarlar, döngüler, bekçiler ve digestler meta/analysis.json’dan gelir; o dosyayı ' +
+        'tools/measure.js kütüphaneyi çağırarak yazar. verify.py aynı sayıları Python’da yeniden türetir.',
+      rej: 'Reddedilen spesifikasyonlar — her biri tam bir hata kodu',
+      rejNote: 'Bozuk grafik yarım yüklenmez: validate() hata kodunu ve JSON adresini söyler.',
+      rng: 'Rastgele akışı — tohum başına ilk beş uint32 çekilişi',
+      rngNote: 'mulberry32, 32-bit durum, her dilde yeniden üretilebilir; aynı vektörler meta/rng.json’da.',
+      choices: 'Seçenekler', events: 'Olaylar', advance: 'Devam', over: 'Bu koşu bitti.',
+      trace: 'iz', replay: 'günlükten yeniden oynat', sround: 'kaydet → yükle → kaydet',
+      match: 'birebir aynı', differ: 'farklı', thrown: 'Kasıtlı olarak atılan:',
+      pay: 'Denemek ücretsiz, sahip olmak ücretli', donate: 'Paketi al', demo: 'İndirmede ne var',
+      fl: { graphs: 'grafik', nodes: 'düğüm', edges: 'kenar', guards: 'bekçi', effects: 'etki',
+        'text blocks': 'metin bloğu', exports: 'dışa açık', 'error codes': 'hata kodu',
+        'unit tests': 'birim testi', 'gate checks': 'kapı kontrolü', dependencies: 'bağımlılık' },
+      foot: 'Tek kişilik stüdyo, ajan destekli hat: çalıştırıcı ve grafikler bir kodlama ajanı tarafından ' +
+        'sahibinin yönlendirmesiyle yazıldı; buradaki her sayı sonrasında yerel Python ve Node ' +
+        'betikleriyle ölçüldü. Bu sayfadaki hiçbir şey ağa çıkmaz.'
+    }
+  };
+
+  var lang = 'en';
+  var mode = 'dialogue';
+  var gid = 'guard-post';
+  var seed = 7;
+  var session = null, trace = '', journalForReplay = null;
+
+  function T() { return STR[lang]; }
+  function el(id) { return document.getElementById(id); }
+  function fmt(n) { return (n === null || n === undefined) ? '—' :
+    (typeof n === 'number' ? n.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US') : String(n)); }
+  function hx(s) { return '<code>' + String(s) + '</code>'; }
+
+  // ------------------------------------------------------------------ run control
+  function startRun() {
+    var spec = byId[gid];
+    mode = spec.kind === 'machine' ? 'machine' : 'dialogue';
+    el('modeDialogue').setAttribute('aria-pressed', String(mode === 'dialogue'));
+    el('modeMachine').setAttribute('aria-pressed', String(mode === 'machine'));
+    if (mode === 'machine') {
+      session = TS.createMachine(spec, { seed: seed });
+      trace = session.trace();
+    } else {
+      session = TS.createDialogue(spec, { seed: seed, locale: lang });
+      session.start();
+      trace = session.trace();
+    }
+    journalForReplay = session.journal.slice();
+    el('thrown').innerHTML = '';
+    render();
+  }
+
+  function act(fn) {
+    try { fn(); }
+    catch (e) {
+      el('thrown').innerHTML = '<div class="err" data-code="' +
+        String(e.code || '').replace(/[^A-Za-z0-9._-]/g, '') + '">' + T().thrown +
+        ' ' + hx(e.code) +
+        ' <span style="color:#8b8378">' + String(e.path || '') + '</span><br>' +
+        '<span style="font-size:12.5px">' + String(e.message).replace(/[<>&]/g, '') + '</span></div>';
+      return;
+    }
+    el('thrown').innerHTML = '';
+    render();
+  }
+
+  // ------------------------------------------------------------------ digests
+  function bench() {
+    var spec = byId[gid];
+    var out = [];
+    out.push([T().trace, trace, null]);
+    try {
+      var r = spec.kind === 'machine'
+        ? TS.createMachine(spec, { seed: seed }).replay(journalForReplay)
+        : TS.replay(spec, journalForReplay, { seed: seed, locale: lang });
+      out.push([T().replay, r.trace(), r.trace() === trace]);
+    } catch (e) { out.push([T().replay, '—', false]); }
+    try {
+      var snap = session.save();
+      var clone = spec.kind === 'machine'
+        ? TS.createMachine(spec, { seed: 90210 })
+        : TS.createDialogue(spec, { seed: 90210, locale: lang });
+      clone.restore(snap);
+      out.push([T().sround, TS.digest(clone.save()), clone.save() === snap]);
+    } catch (e) { out.push([T().sround, '—', false]); }
+    el('bench').innerHTML = out.map(function (row) {
+      var flag = row[2] === null ? '' : (row[2]
+        ? '<span class="ok">● ' + T().match + '</span>'
+        : '<span class="no">● ' + T().differ + '</span>');
+      return '<li><span>' + row[0] + '</span><span>' + hx(row[1]) + ' ' + flag + '</span></li>';
+    }).join('');
+  }
+
+  // ------------------------------------------------------------------ rendering
+  function picker() {
+    var list = GRAPHS.filter(function (g) {
+      return (g.kind === 'machine' ? 'machine' : 'dialogue') === mode;
+    });
+    el('picker').innerHTML = list.map(function (g) {
+      return '<button data-g="' + g.id + '"' + (g.id === gid ? ' aria-pressed="true"' : '') + '>' +
+        g.title + ' <span class="hint">' + rowsById[g.id].nodes + 'n · ' + rowsById[g.id].edges + 'e</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(el('picker').children, function (b) {
+      b.onclick = function () { gid = b.getAttribute('data-g'); startRun(); };
+    });
+  }
+
+  function kv(o) {
+    return Object.keys(o).sort().map(function (k) {
+      var v = o[k];
+      return '<li>' + k + ' = ' + (Array.isArray(v) ? '[' + v.join(', ') + ']'
+        : (v && typeof v === 'object' ? JSON.stringify(v) : String(v))) + '</li>';
+    }).join('');
+  }
+
+  function stateStrip() {
+    var spec = byId[gid], ids, here;
+    if (mode === 'machine') { ids = Object.keys(spec.states); here = session.state; }
+    else { ids = Object.keys(spec.nodes); here = session.node; }
+    var term = mode === 'machine' ? (spec.terminals || []) : ids.filter(function (i) {
+      return spec.nodes[i].kind === 'end';
+    });
+    el('stateStrip').innerHTML = ids.map(function (i) {
+      var cls = i === here ? 'chip now' : (term.indexOf(i) >= 0 ? 'chip term' : 'chip');
+      return '<span class="' + cls + '">' + i + '</span>';
+    }).join('');
+  }
+
+  function journalStrip() {
+    var j = session.journal || [];
+    el('journal').innerHTML = j.map(function (e) {
+      if (e.ev === 'send') return '<i>' + e.event + (e.to ? '→' + e.to : '·' + (e.changed === false ? 'held' : 'int')) + '</i>';
+      if (e.ev === 'choose') return '<i>' + e.id + '</i>';
+      if (e.ev === 'advance') return '<i>▸</i>';
+      if (e.ev === 'enter') return '<i>' + e.node + '</i>';
+      if (e.ev === 'always') return '<i>' + e.from + '⇒' + e.to + '</i>';
+      return '<i>' + (e.ev || '·') + '</i>';
+    }).join('') || '<span class="hint">—</span>';
+  }
+
+  function player() {
+    var spec = byId[gid], host = el('player'), html = '';
+    if (mode === 'machine') {
+      var evs = session.events();
+      html += '<div class="line"><span class="speaker">' + (spec.title || gid) + '</span>' +
+        '<div class="say"><span class="dot on"></span>' + hx(session.state) +
+        (session.over ? ' · <b style="color:var(--amber)">terminal</b>' : '') + '</div></div>';
+      var notes = (spec.states[session.state] && spec.states[session.state].notes) || '';
+      if (notes) html += '<p class="note">' + notes + '</p>';
+      html += '<div class="choices">' + evs.map(function (e) {
+        var can = session.can(e);
+        return '<button data-ev="' + e + '"' + (can ? '' : ' class="locked"') + '>' + e +
+          (can ? '' : '<span class="hint">guard</span>') + '</button>';
+      }).join('') + '</div>';
+      host.innerHTML = html || '<p class="note">—</p>';
+      Array.prototype.forEach.call(host.querySelectorAll('[data-ev]'), function (b) {
+        b.onclick = function () {
+          act(function () {
+            var r = session.send(b.getAttribute('data-ev'));
+            trace = session.trace();
+            journalForReplay = session.journal.slice();
+            host.setAttribute('data-last', r.changed ? (r.internal ? 'internal' : r.state) : 'held');
+          });
+        };
+      });
+    } else {
+      var ln = session.line();
+      if (ln) html += '<div class="line"><span class="speaker">' +
+        (ln.speaker || spec.title || gid) + '</span><div class="say">' + ln.string + '</div></div>';
+      var node = spec.nodes[session.node] || {};
+      if (node.kind === 'ask') {
+        var ch = session.choices();
+        html += '<div class="choices">' + ch.map(function (c) {
+          return '<button data-ch="' + c.id + '"' + (c.enabled ? '' : ' class="locked" disabled') + '>' +
+            c.label + (c.hint ? '<span class="hint">' + c.hint + '</span>' : '') + '</button>';
+        }).join('') + '</div>';
+      } else if (!session.over) {
+        html += '<div class="choices"><button data-adv="1">' + T().advance + '</button></div>';
+      }
+      if (session.over) html += '<p class="note">■ ' + T().over + ' ' + hx('result=' + String(session.result)) + '</p>';
+      host.innerHTML = html || '<p class="note">—</p>';
+      Array.prototype.forEach.call(host.querySelectorAll('[data-ch]'), function (b) {
+        b.onclick = function () {
+          act(function () {
+            session.choose(b.getAttribute('data-ch'));
+            trace = session.trace();
+            journalForReplay = session.journal.slice();
+          });
+        };
+      });
+      var adv = host.querySelector('[data-adv]');
+      if (adv) adv.onclick = function () {
+        act(function () {
+          session.advance();
+          trace = session.trace();
+          journalForReplay = session.journal.slice();
+        });
+      };
+    }
+  }
+
+  function render() {
+    var spec = byId[gid], row = rowsById[gid];
+    el('gTitle').textContent = spec.title || spec.id;
+    el('gKind').textContent = spec.kind;
+    el('gKind').className = 'badge' + (spec.kind === 'machine' ? ' machine' : '');
+    el('gId').textContent = spec.id + ' · ' + row.nodes + ' nodes · ' + row.edges + ' edges · ' +
+      (row.cycles.length ? row.cycles.length + ' cycles' : 'acyclic') + ' · ' + hx(row.graphDigest);
+    el('traceChip').textContent = T().trace + ' ' + trace;
+    el('inspTitle').textContent = T().insp;
+    el('varsH').textContent = T().vars;
+    el('jourH').textContent = T().jour + ' (' + (session.journal || []).length + ')';
+    el('benchH').textContent = T().bench;
+    el('benchNote').textContent = T().benchNote;
+    el('sub').textContent = T().sub;
+    el('foot').textContent = T().foot;
+    el('reset').textContent = T().reset;
+    el('modeDialogue').textContent = T().md + ' (' + MEAS.totals.dialogue + ')';
+    el('modeMachine').textContent = T().mm + ' (' + MEAS.totals.machine + ')';
+    el('specH').textContent = T().spec;
+    el('specNote').textContent = T().specNote;
+    el('rejH').textContent = T().rej;
+    el('rejNote').textContent = T().rejNote;
+    el('rngH').textContent = T().rng;
+    el('rngNote').textContent = T().rngNote;
+    picker();
+    player();
+    stateStrip();
+    journalStrip();
+    el('vars').innerHTML = kv(session.vars);
+    bench();
+  }
+
+  // ------------------------------------------------------------------ static tables
+  function tables() {
+    var heads = ['id', 'kind', 'nodes', 'edges', 'reachable', 'terminals', 'cycles', 'maxHops',
+      'branchMax', 'guards', 'effects', 'text', 'bytes', 'digest'];
+    el('specTable').innerHTML = '<tr>' + heads.map(function (h, i) {
+      return '<th' + (i > 2 ? ' class="n"' : '') + '>' + h + '</th>';
+    }).join('') + '</tr>' + GRAPHS.map(function (g) {
+      var r = rowsById[g.id];
+      return '<tr><td>' + r.id + '</td><td>' + r.kind + '</td><td class="n">' + r.nodes +
+        '</td><td class="n">' + r.edges + '</td><td class="n">' + r.reachable +
+        '</td><td class="n">' + r.terminals.length + '</td><td class="n">' + r.cycles.length +
+        '</td><td class="n">' + fmt(r.maxHops) + '</td><td class="n">' + r.branchMax +
+        '</td><td class="n">' + r.guards + '</td><td class="n">' + r.effects +
+        '</td><td class="n">' + r.textBlocks + '</td><td class="n">' + fmt(r.bytes) +
+        '</td><td class="n"><code>' + r.graphDigest + '</code></td></tr>';
+    }).join('') + '<tr><td><b>Σ</b></td><td></td><td class="n"><b>' + MEAS.totals.nodes +
+      '</b></td><td class="n"><b>' + MEAS.totals.edges + '</b></td><td class="n"></td><td class="n"></td>' +
+      '<td class="n"></td><td class="n"></td><td class="n"></td><td class="n"><b>' + MEAS.totals.guards +
+      '</b></td><td class="n"><b>' + MEAS.totals.effects + '</b></td><td class="n"><b>' +
+      MEAS.totals.textBlocks + '</b></td><td class="n"></td><td class="n"></td></tr>';
+
+    el('rejTable').innerHTML = '<tr><th>probe</th><th>code</th><th>pointer</th></tr>' +
+      MEAS.reject.map(function (v) {
+        return '<tr><td>' + v.name + '</td><td><code>' + v.code + '</code></td><td><code>' +
+          v.path + '</code></td></tr>';
+      }).join('');
+
+    el('rngTable').innerHTML = '<tr><th>seed</th><th>type</th>' +
+      [0, 1, 2, 3, 4].map(function (i) { return '<th class="n">u' + (i + 1) + '</th>'; }).join('') +
+      '<th class="n">state</th></tr>' + MEAS.rng.map(function (v) {
+        return '<tr><td>' + (v.seed === '' ? '""' : String(v.seed)) + '</td><td>' + v.seedType +
+          '</td>' + v.uint32.slice(0, 5).map(function (u) { return '<td class="n">' + u + '</td>'; }).join('') +
+          '<td class="n">' + v.stateAfter + '</td></tr>';
+      }).join('');
+  }
+
+  function payPanel() {
+    var s = MEAS.support;
+    el('pay').innerHTML = '<h2>' + T().pay + '</h2><p class="sub" style="margin-top:2px">' +
+      s.blurb[lang] + '</p><div class="prow"><a class="big" href="' + s.buy + '">' +
+      T().donate + ' · $' + s.price + '</a>' + s.extra.map(function (x) {
+        return '<span class="chip">' + x + '</span>';
+      }).join('') + '</div>';
+  }
+
+  function facts() {
+    var f = MEAS.facts;
+    el('facts').innerHTML = f.map(function (x) {
+      return '<li>' + (T().fl[x[0]] || x[0]) + ' <b>' + x[1] + '</b></li>';
+    }).join('');
+  }
+
+  el('lang').onclick = function () {
+    lang = lang === 'en' ? 'tr' : 'en';
+    el('lang').textContent = lang === 'en' ? 'TR' : 'EN';
+    el('lang').setAttribute('aria-pressed', String(lang === 'tr'));
+    if (mode === 'dialogue') session.locale(lang);
+    facts(); tables(); payPanel(); render();
+  };
+  el('modeDialogue').onclick = function () {
+    var g = GRAPHS.filter(function (x) { return x.kind !== 'machine'; })[0];
+    if (g) { gid = g.id; startRun(); }
+  };
+  el('modeMachine').onclick = function () {
+    var g = GRAPHS.filter(function (x) { return x.kind === 'machine'; })[0];
+    if (g) { gid = g.id; startRun(); }
+  };
+  el('seed').oninput = function () {
+    seed = Math.max(0, Math.min(999999, parseInt(el('seed').value || '0', 10)));
+    startRun();
+  };
+  el('reset').onclick = startRun;
+
+  document.title = 'TURNSTATE 12 — offline demo';
+  facts(); tables(); payPanel(); startRun();
+  window.__READY = true;
+  window.__state = function () {
+    return { gid: gid, mode: mode, trace: trace, over: !!session.over,
+      node: mode === 'machine' ? session.state : session.node,
+      steps: session.steps, journal: (session.journal || []).length,
+      vars: JSON.stringify(session.vars) };
+  };
+})();
+</script>
+</body>
+</html>
